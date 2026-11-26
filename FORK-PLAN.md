@@ -914,8 +914,13 @@ nenhum processo `coucou` aberto.
 - `.github/workflows/windows.yml` publica `KAI-Windows-X.Y.Z-setup.exe` e
   `KAI-Windows-X.Y.Z.msi` por tag `windows-vX.Y.Z`, com notas `## What's new`
   tiradas do primeiro item local, e atualiza `windows-latest`. `README.md` e
-  `FORK-PLAN.md` alinhados. Nenhuma dependência nova; nenhum commit/push feito
-  localmente (o repositório local não é git).
+  `FORK-PLAN.md` alinhados. Nenhuma dependência nova.
+- Publicado em 2026-11-26 em **https://github.com/BORISVY/kaiSupreme** (público,
+  branch `main`, commit `bf14c26`, 1 422 ficheiros / 37 988 890 bytes). O `git` e o
+  GitHub CLI foram instalados na máquina e a autenticação foi feita por dispositivo
+  no navegador. Builds (`node_modules/`, `target/`, `dist/`, `release/`) e segredos
+  locais ficaram fora do commit. O push disparou as GitHub Actions; ainda não
+  existe release/tag.
 - Validação final: `npx.cmd tsc --noEmit` exit 0; `npm.cmd test` 690/690;
   `cargo test --lib -- --test-threads=1` 712 passed / 0 failed / 6 ignored.
   `npm.cmd run pack` exit 0 com apenas 3 avisos pré-existentes; `/S` exit 0.
