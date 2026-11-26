@@ -127,10 +127,10 @@ export const VIEW_LAYOUTS: Record<IslandViewName, ViewLayout> = {
   // Every useful key in one place: global ones can be rebound here, island and
   // palette keys are shown as they are. Only adds a row to the table.
   shortcuts: { height: 300, botX: 62, botY: null, botDiameter: 46, agentMode: "none" },
-  // Cyber Aurora: sessions orbit KAI, and the theme studio shows four presets.
+  // Cyber Aurora: sessions orbit KAI, and the theme studio shows ten presets.
   // Both are new views only — no shipped geometry was changed.
   orbit: { height: 300, botX: 62, botY: null, botDiameter: 46, agentMode: "none" },
-  theme: { height: 260, botX: 62, botY: null, botDiameter: 46, agentMode: "none" },
+  theme: { height: 320, botX: 62, botY: null, botDiameter: 46, agentMode: "none" },
   // Steam / Epic prices: search, a link field, the watch list and a check button.
   // A new view only; the shipped geometry above is untouched.
   games: { height: 300, botX: 62, botY: null, botDiameter: 46, agentMode: "none" },

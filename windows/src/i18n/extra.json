@@ -1594,6 +1594,21 @@
       "ko": "변경",
       "ja": "変更"
     },
+    "Change theme": {
+      "zh-Hans": "更换主题",
+      "hi": "थीम बदलें",
+      "es": "Cambiar tema",
+      "ar": "تغيير السمة",
+      "fr": "Changer de thème",
+      "bn": "থিম বদলান",
+      "pt-BR": "Alterar tema",
+      "ru": "Сменить тему",
+      "id": "Ubah tema",
+      "de": "Thema wechseln",
+      "tr": "Temayı değiştir",
+      "ko": "테마 변경",
+      "ja": "テーマを変更"
+    },
     "Chat and history": {
       "zh-Hans": "聊天与历史",
       "hi": "चैट और इतिहास",
@@ -2989,6 +3004,21 @@
       "ko": "ElevenLabs 키",
       "ja": "ElevenLabs のキー"
     },
+    "Ember red": {
+      "zh-Hans": "炽焰红",
+      "hi": "अंगार लाल",
+      "es": "Rojo brasas",
+      "ar": "أحمر الجمر",
+      "fr": "Rouge braise",
+      "bn": "অঙ্গার লাল",
+      "pt-BR": "Vermelho brasas",
+      "ru": "Угольный красный",
+      "id": "Merah bara",
+      "de": "Glutrot",
+      "tr": "Kor kırmızısı",
+      "ko": "불꽃 레드",
+      "ja": "エンバーレッド"
+    },
     "Enter the server address first.": {
       "zh-Hans": "请先输入服务器地址。",
       "hi": "पहले सर्वर का पता दर्ज करें।",
@@ -3244,6 +3274,21 @@
       "ko": "잊어버리기",
       "ja": "忘れる"
     },
+    "Forest green": {
+      "zh-Hans": "森林绿",
+      "hi": "वन हरा",
+      "es": "Verde bosque",
+      "ar": "أخضر الغابة",
+      "fr": "Vert forêt",
+      "bn": "বন সবুজ",
+      "pt-BR": "Verde floresta",
+      "ru": "Лесной зелёный",
+      "id": "Hijau hutan",
+      "de": "Waldgrün",
+      "tr": "Orman yeşili",
+      "ko": "포레스트 그린",
+      "ja": "フォレストグリーン"
+    },
     "Friday": {
       "zh-Hans": "星期五",
       "hi": "शुक्रवार",
@@ -3258,6 +3303,21 @@
       "tr": "Cuma",
       "ko": "금요일",
       "ja": "金曜日"
+    },
+    "Frost white": {
+      "zh-Hans": "霜白",
+      "hi": "हिम श्वेत",
+      "es": "Blanco escarcha",
+      "ar": "أبيض الصقيع",
+      "fr": "Blanc givré",
+      "bn": "শিশির সাদা",
+      "pt-BR": "Branco geada",
+      "ru": "Морозный белый",
+      "id": "Putih es",
+      "de": "Frostweiß",
+      "tr": "Don beyazı",
+      "ko": "프로스트 화이트",
+      "ja": "フロストホワイト"
     },
     "From anywhere": {
       "zh-Hans": "全局",
@@ -4894,6 +4954,21 @@
       "ko": "마이크",
       "ja": "マイク"
     },
+    "Midnight gold": {
+      "zh-Hans": "午夜金",
+      "hi": "मध्यरात्री सोना",
+      "es": "Oro medianoche",
+      "ar": "ذهب منتصف الليل",
+      "fr": "Or de minuit",
+      "bn": "মধ্যরাতের সোনালি",
+      "pt-BR": "Ouro da meia-noite",
+      "ru": "Полночное золото",
+      "id": "Emas tengah malam",
+      "de": "Mitternachtsgold",
+      "tr": "Gece yarısı altını",
+      "ko": "미드나잇 골드",
+      "ja": "ミッドナイトゴールド"
+    },
     "Model routing": {
       "zh-Hans": "模型路由",
       "hi": "मॉडल रूटिंग",
@@ -5703,6 +5778,21 @@
       "tr": "Hiçbir şey, yalnızca ada",
       "ko": "아무것도, 아일랜드만",
       "ja": "何も表示しない（アイランドのみ）"
+    },
+    "Ocean blue": {
+      "zh-Hans": "海洋蓝",
+      "hi": "समुद्री नीला",
+      "es": "Azul océano",
+      "ar": "أزرق المحيط",
+      "fr": "Bleu océan",
+      "bn": "সামুদ্রিক নীল",
+      "pt-BR": "Azul oceano",
+      "ru": "Океанский синий",
+      "id": "Biru laut",
+      "de": "Ozeanblau",
+      "tr": "Okyanus mavisi",
+      "ko": "오션 블루",
+      "ja": "オーシャンブルー"
     },
     "Off": {
       "zh-Hans": "关",
@@ -9558,6 +9648,21 @@
       "tr": "KAI sizi dinlerken videolar, müzik ve aramalar susar, sonra geri gelir. KAI'nun kendi sesleri çalmaya devam eder.",
       "ko": "KAI가 듣는 동안 동영상, 음악, 통화 소리가 꺼졌다가 다시 돌아옵니다. KAI 자체의 소리는 계속 납니다.",
       "ja": "KAI が聞いている間は動画・音楽・通話の音が消え、終わると戻ります。KAI 自身の音はそのまま鳴ります。"
+    },
+    "Violet dream": {
+      "zh-Hans": "紫罗兰之梦",
+      "hi": "वायलेट सपना",
+      "es": "Sueño violeta",
+      "ar": "حلم بنفسجي",
+      "fr": "Rêve violet",
+      "bn": "বেগুনি স্বপ্ন",
+      "pt-BR": "Sonho violeta",
+      "ru": "Фиолетовая мечта",
+      "id": "Mimpi ungu",
+      "de": "Violetter Traum",
+      "tr": "Mors rüya",
+      "ko": "바이올렛 드림",
+      "ja": "バイオレットドリーム"
     },
     "Voice message": {
       "zh-Hans": "语音消息",

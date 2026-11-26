@@ -28,7 +28,9 @@ beforeEach(() => {
 });
 
 test("the theme is a closed set and an accent is either a hex colour or nothing", () => {
-  for (const id of ["cyber", "sunset", "matrix", "rainbow"]) assert.equal(sanitizeTheme(id), id);
+  for (const id of [
+    "cyber", "sunset", "matrix", "rainbow", "ocean", "forest", "ember", "violet", "frost", "gold",
+  ]) assert.equal(sanitizeTheme(id), id);
   assert.equal(sanitizeTheme("disco"), "cyber");
   assert.equal(sanitizeTheme(null), "cyber");
   assert.equal(sanitizeAccent("#22D3EE"), "#22d3ee");
@@ -107,12 +109,13 @@ test("Theme Studio saves through the shared action and marks the preset", () => 
   const saved = [];
   const view = buildTheme({ setTheme: (...args) => saved.push(args) });
   const cards = view.el.find(".theme-card");
-  assert.equal(cards.length, 4);
+  assert.equal(cards.length, 10);
   cards[2].fire("click"); // "matrix"
-  assert.deepEqual(saved, [["matrix", ""]]);
-  State.settings.theme = "matrix";
+  cards[4].fire("click"); // "ocean", one of the six new presets
+  assert.deepEqual(saved, [["matrix", ""], ["ocean", ""]]);
+  State.settings.theme = "ocean";
   view.sync();
-  assert.equal(cards[2].classList.contains("on"), true);
+  assert.equal(cards[4].classList.contains("on"), true);
   assert.equal(cards[0].classList.contains("on"), false);
   State.settings.theme = "bad";
   view.sync();
@@ -132,7 +135,7 @@ test("local memory has an explicit constellation toggle beside its list", () => 
   assert.equal(canvas.style.display, "none");
 });
 
-test("the header exposes Orbit and Game prices after Shortcuts, and Settings links to the studio", () => {
+test("the header exposes Orbit, Game prices and theme after Shortcuts, and Settings links to the studio", () => {
   const opened = [];
   const actions = {
     blip() {},
@@ -149,7 +152,11 @@ test("the header exposes Orbit and Game prices after Shortcuts, and Settings lin
   assert.equal(tabs[10].getAttribute("title"), "Game prices");
   tabs[9].fire("click");
   tabs[10].fire("click");
-  assert.deepEqual(opened, ["orbit", "games"]);
+  const themeButton = header.el.querySelector(".theme-check");
+  assert.ok(themeButton, "the main screen has a Change theme button");
+  assert.equal(themeButton.getAttribute("title"), "Change theme");
+  themeButton.fire("click");
+  assert.deepEqual(opened, ["orbit", "games", "theme"]);
 
   window.addEventListener = () => {}; // the overview's Escape listener is webview-only
   const views = buildViews({ ...actions, askChat() {}, setFocus() {} }, () => {});
@@ -157,5 +164,5 @@ test("the header exposes Orbit and Game prices after Shortcuts, and Settings lin
   assert.ok(views.has("theme"));
   assert.ok(views.has("games"));
   views.get("settings").el.querySelector(".theme-link").fire("click");
-  assert.deepEqual(opened, ["orbit", "games", "theme"]);
+  assert.deepEqual(opened, ["orbit", "games", "theme", "theme"]);
 });

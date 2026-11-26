@@ -45,8 +45,9 @@ test("KAI's memory, focus and converter words are complete in every language", (
     "Convert files", "Conversion", "Choose a file…", "Save as…", "Choose a folder…",
     "Convert", "On this computer only", "No file chosen", "PNG → JPEG", "JPEG → PNG",
     "PDF → text", "Split PDF", "Text → Markdown", "Markdown → text",
-    "Orbit", "Theme studio", "Cyber aurora", "Sunset neon", "Matrix lime", "Rainbow pulse",
-    "Accent color", "Constellation", "List", "Recent commands", "No sessions yet", "Shared tags",
+    "Orbit", "Theme studio", "Change theme", "Cyber aurora", "Sunset neon", "Matrix lime",
+    "Rainbow pulse", "Ocean blue", "Forest green", "Ember red", "Violet dream", "Frost white",
+    "Midnight gold", "Accent color", "Constellation", "List", "Recent commands", "No sessions yet", "Shared tags",
     "Selected memory", "Orbit · {count} sessions", "Neon · {theme}",
   ]) {
     assert.ok(isComplete(key), `${key} is missing from a language`);

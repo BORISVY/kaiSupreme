@@ -220,6 +220,18 @@ export function buildHeader(actions: ViewActions): ViewHost {
     },
     svg(ICONS.arrowClockwise, 17, { stroke: 1.7 }),
   );
+  // Ten visual themes are one click from the island's main screen. Appended with
+  // the other actions, before ✕, so no tab or Ctrl+number index changes.
+  const themeBtn = h(
+    "button",
+    {
+      class: "theme-check",
+      title: tl("Change theme"),
+      "aria-label": tl("Change theme"),
+      onclick: () => go("theme"),
+    },
+    svg(ICONS.paletteLine, 18, { stroke: 1.6 }),
+  );
   // Plan usage pills (off by default): before the gear, Claude first, as on the Mac.
   const claudePill = buildPlanPill(false);
   const codexPill = buildPlanPill(true);
@@ -235,7 +247,7 @@ export function buildHeader(actions: ViewActions): ViewHost {
     "div",
     { id: "header" },
     h("div", { class: "tabs" }, tabHome, tabHoje, tabChat, tabHistory, tabDrop, tabLaunch, tabMemory, tabPomodoro, tabShortcuts, tabOrbit, tabGames),
-    h("div", { class: "header-actions" }, planPills, helpBtn, gearBtn, soundBtn, updateBtn, closeBtn),
+    h("div", { class: "header-actions" }, planPills, helpBtn, gearBtn, soundBtn, updateBtn, themeBtn, closeBtn),
   );
   const headerActions = el.lastElementChild as HTMLElement;
 
@@ -259,6 +271,7 @@ export function buildHeader(actions: ViewActions): ViewHost {
       updateBtn.classList.toggle("available", !!latest);
       updateBtn.title = latest ? t("KAI {version} is out", { version: latest.version }) : t("Updates");
       updateBtn.setAttribute("aria-label", updateBtn.title);
+      themeBtn.classList.toggle("on", v === "theme");
       gearBtn.classList.toggle("on", v === "settings");
       clear(gearBtn);
       gearBtn.append(v === "settings" ? svg(ICONS.gearFill, 18) : svg(ICONS.gearLine, 18, { stroke: 1.6 }));

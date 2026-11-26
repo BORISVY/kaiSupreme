@@ -82,7 +82,7 @@ pub struct Settings {
     /// The first-run walkthrough has been finished or skipped. Rust owns the
     /// file: the island writes it through save_settings like any other field.
     pub tutorial_done: bool,
-    /// Cyber Aurora preset: "cyber", "sunset", "matrix" or "rainbow". Kept as
+    /// Cyber Aurora preset: one of the ten ids listed in `sanitize_theme`. Kept as
     /// it comes and sanitized by `sanitize_theme` before it is saved.
     pub theme: String,
     /// Optional user accent ("#RRGGBB"); empty uses the preset's own accent.
@@ -186,7 +186,8 @@ fn default_model() -> String {
 /// default.
 pub fn sanitize_theme(value: &str) -> String {
     match value {
-        "cyber" | "sunset" | "matrix" | "rainbow" => value.to_string(),
+        "cyber" | "sunset" | "matrix" | "rainbow" | "ocean" | "forest" | "ember" | "violet"
+        | "frost" | "gold" => value.to_string(),
         _ => "cyber".to_string(),
     }
 }
@@ -680,7 +681,10 @@ mod tests {
 
     #[test]
     fn only_known_themes_and_real_hex_accents_are_accepted() {
-        for id in ["cyber", "sunset", "matrix", "rainbow"] {
+        for id in [
+            "cyber", "sunset", "matrix", "rainbow", "ocean", "forest", "ember", "violet", "frost",
+            "gold",
+        ] {
             assert_eq!(sanitize_theme(id), id);
         }
         assert_eq!(sanitize_theme("disco"), "cyber");

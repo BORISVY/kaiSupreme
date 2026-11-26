@@ -1,4 +1,4 @@
-// Theme Studio — four local presets and an optional accent colour. Everything
+// Theme Studio — ten local presets and an optional accent colour. Everything
 // is saved through the same Bridge.saveSettings path as the other preferences,
 // so Rust remains the owner of settings.json. No font is downloaded: the neon
 // type is CSS on the system font stack.

@@ -681,6 +681,12 @@ body {
   color: var(--ink);
 }
 
+/* The palette button opens the ten-theme studio from the island's main screen.
+   No animation: idle KAI stays at 0 % CPU. */
+.header-actions .theme-check {
+  color: var(--neon-accent);
+}
+
 /* The Update button is always in the header; the dot only appears when a
    newer release is known. No animation: idle KAI stays at 0 % CPU. */
 .header-actions .update-check {
@@ -5559,6 +5565,54 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
   --neon-bg: #0d0a18;
 }
 
+:root[data-theme="ocean"] {
+  --neon-2: #60a5fa;
+  --neon-3: #22d3ee;
+  --neon-line: rgba(56, 189, 248, 0.42);
+  --neon-glow: rgba(56, 189, 248, 0.22);
+  --neon-bg: #071426;
+}
+
+:root[data-theme="forest"] {
+  --neon-2: #86efac;
+  --neon-3: #a3e635;
+  --neon-line: rgba(74, 222, 128, 0.4);
+  --neon-glow: rgba(74, 222, 128, 0.2);
+  --neon-bg: #07160f;
+}
+
+:root[data-theme="ember"] {
+  --neon-2: #f97316;
+  --neon-3: #fda4af;
+  --neon-line: rgba(251, 113, 133, 0.45);
+  --neon-glow: rgba(251, 113, 133, 0.24);
+  --neon-bg: #1a0a0b;
+}
+
+:root[data-theme="violet"] {
+  --neon-2: #f0abfc;
+  --neon-3: #818cf8;
+  --neon-line: rgba(192, 132, 252, 0.44);
+  --neon-glow: rgba(192, 132, 252, 0.24);
+  --neon-bg: #100a1d;
+}
+
+:root[data-theme="frost"] {
+  --neon-2: #e0f2fe;
+  --neon-3: #f8fafc;
+  --neon-line: rgba(186, 230, 253, 0.45);
+  --neon-glow: rgba(186, 230, 253, 0.2);
+  --neon-bg: #0a141b;
+}
+
+:root[data-theme="gold"] {
+  --neon-2: #f59e0b;
+  --neon-3: #fde68a;
+  --neon-line: rgba(251, 191, 36, 0.44);
+  --neon-glow: rgba(251, 191, 36, 0.22);
+  --neon-bg: #171206;
+}
+
 html[data-theme] #island {
   background: var(--neon-bg);
   border-radius: 0 0 18px 18px;
@@ -5686,7 +5740,7 @@ html[data-theme] #island .header-actions button.on {
   pointer-events: none;
 }
 
-/* Theme Studio: four local presets. The swatches are CSS, not downloads. */
+/* Theme Studio: ten local presets. The swatches are CSS, not downloads. */
 .theme-studio .card,
 .orbit-card,
 .memory-card {

@@ -23,6 +23,8 @@ export const ICONS = {
   speakerSlashLine: "M3.8 9.4h3.4l4.6-3.9v13l-4.6-3.9H3.8zM15.5 9.5l5 5M20.5 9.5l-5 5",
   // keyboard (stroked): the Shortcuts tab.
   keyboardLine: "M3.6 6.4h16.8a1.6 1.6 0 0 1 1.6 1.6v8a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 16V8a1.6 1.6 0 0 1 1.6-1.6zM5.4 10h1.4M9.6 10h1.4M13.8 10h1.4M18 10h1.2M5.4 13h13.2M8.5 15.6h7",
+  // palette (stroked): the header's Change theme button.
+  paletteLine: "M12 3.2a8.8 8.8 0 1 0 0 17.6h1.1c1.1 0 1.8-.8 1.8-1.8 0-1.1-.9-1.6-.9-2.6 0-.9.7-1.5 1.6-1.5h1.6c2 0 3.6-1.6 3.6-3.6 0-4.6-3.9-8.1-8.8-8.1zM7.6 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3.3-2.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 .3a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z",
   // questionmark.circle (stroked): the Tutorial button.
   questionLine: "M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 0 0 0-17.6zM9.6 9.1a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.2.9-1.2 1.8M12 16.5h.01",
   // orbit (stroked): the sessions-around-KAI tab.

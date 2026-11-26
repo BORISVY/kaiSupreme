@@ -1,10 +1,13 @@
-// Cyber Aurora — the KAI theme presets. Pure rules + one DOM application point.
+// Cyber Aurora — the ten KAI theme presets. Pure rules + one DOM application point.
 // No new dependency, no timer, no network: the theme lives in settings.json and
 // Rust owns that file. Unknown values fall back to the shipped preset.
 
 import { N_ } from "../i18n/i18n";
 
-export const THEME_IDS = ["cyber", "sunset", "matrix", "rainbow"] as const;
+export const THEME_IDS = [
+  "cyber", "sunset", "matrix", "rainbow", "ocean",
+  "forest", "ember", "violet", "frost", "gold",
+] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 export interface ThemeDef {
@@ -41,6 +44,42 @@ export const THEMES: readonly ThemeDef[] = [
     label: N_("Rainbow pulse"),
     accent: "#c084fc",
     colors: ["#22d3ee", "#f472b6", "#a3e635"],
+  },
+  {
+    id: "ocean",
+    label: N_("Ocean blue"),
+    accent: "#38bdf8",
+    colors: ["#38bdf8", "#60a5fa", "#22d3ee"],
+  },
+  {
+    id: "forest",
+    label: N_("Forest green"),
+    accent: "#4ade80",
+    colors: ["#4ade80", "#86efac", "#a3e635"],
+  },
+  {
+    id: "ember",
+    label: N_("Ember red"),
+    accent: "#fb7185",
+    colors: ["#fb7185", "#f97316", "#fda4af"],
+  },
+  {
+    id: "violet",
+    label: N_("Violet dream"),
+    accent: "#c084fc",
+    colors: ["#c084fc", "#f0abfc", "#818cf8"],
+  },
+  {
+    id: "frost",
+    label: N_("Frost white"),
+    accent: "#bae6fd",
+    colors: ["#bae6fd", "#e0f2fe", "#f8fafc"],
+  },
+  {
+    id: "gold",
+    label: N_("Midnight gold"),
+    accent: "#fbbf24",
+    colors: ["#fbbf24", "#f59e0b", "#fde68a"],
   },
 ];
 

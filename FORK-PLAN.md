@@ -958,3 +958,41 @@ nenhum processo `coucou` aberto.
   adicionam/atualizam captura em `windows/screenshots/`; decisões e validação vão
   para este `FORK-PLAN.md`. Um commit que muda o app sem mudar o README não deve
   ser publicado.
+
+## Dez temas visuais com botão na ilha (2026-11-26)
+
+- **Pedido:** escolher o tema clicando num botão na tela principal e mudar as
+  cores da ilha; pelo menos 10 temas diferentes.
+- **Decisão:** manter o Cyber Aurora como camada visual única — os presets só
+  trocam tokens CSS (`--neon-2`, `--neon-3`, `--neon-line`, `--neon-glow`,
+  `--neon-bg`) e o acento `--neon-accent` já aplicado por `core/theme.ts`. Nenhuma
+  dependência, timer, rede ou animação nova; `prefers-reduced-motion` continua
+  valendo e a ilha fechada continua a 0% de CPU.
+- **IDs (ordem do seletor):** `cyber`, `sunset`, `matrix`, `rainbow`, `ocean`,
+  `forest`, `ember`, `violet`, `frost`, `gold`. Os quatro primeiros são os
+  antigos; os seis novos usam paletas oceânica, verde, vermelha, violeta, gelo e
+  dourada. Valores desconhecidos continuam caindo em `cyber` nos dois lados
+  (`THEME_IDS`/`sanitizeTheme` no TS e `sanitize_theme` em Rust).
+- **Acesso:** botão `.theme-check` com ícone de paleta acrescentado ao fim de
+  `.header-actions`, antes do ✕; nenhum índice de aba, de Ctrl+numérico ou de
+  comando da palette mudou. Ele abre a view `theme`, que passou de 4 para 10
+  cartões. A altura dessa view passou de 260 para 320 px (o máximo do painel) para
+  acomodar as cinco linhas; a geometria das views já existentes não foi tocada.
+- **Traduções:** 7 chaves novas (`Change theme`, `Ocean blue`, `Forest green`,
+  `Ember red`, `Violet dream`, `Frost white`, `Midnight gold`) em `extra.json`,
+  completas nos 13 idiomas não ingleses. `whats-new.json` e a ordem de
+  `PALETTE_COMMANDS` permanecem intactos.
+- **README:** galeria ganhou `windows/screenshots/themes.png`; a seção *Tema e
+  personalidade* lista os 10 nomes e o botão; *Melhorias deste fork* ganhou o
+  item 5. Regra de atualização do README segue valendo para esta mudança.
+- **Validação:** `npx.cmd tsc --noEmit` exit 0; `npm.cmd test` 690/690;
+  `cargo test --lib -- --test-threads=1` 712 passed / 0 failed / 6 ignored.
+  Testes atualizados verificam os 10 IDs, os 10 cartões, o clique em `ocean` e o
+  botão do cabeçalho abrindo a view `theme`. `npm.cmd run pack` terminou com exit 0
+  (NSIS + MSI) e o instalador `/S` com exit 0.
+- **Smoke visual:** pela UI Automation do Windows, a ilha aberta mostrou os 11
+  tabs e o botão «Alterar tema»; o clique abriu o seletor com **10 cartões**, o
+  clique em «Azul oceano» aplicou `#071426` como fundo e a captura real foi salva
+  em `windows/screenshots/themes.png` (720×320, pixels conferidos). O
+  `settings.json` foi reposto byte a byte do backup (SHA-256 igual) e nenhum
+  processo `coucou` ficou aberto.

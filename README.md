@@ -34,7 +34,8 @@ de Coucou/Mochi permanecem reservados (veja [Licença e créditos](#licença-e-c
 A ilha tem três estados: **fechada** (uma barra fina no topo), **compacta** (com
 KAI e os pills das integrações ativas) e **aberta** (painel com 11 abas). Passe o
 mouse para revelar, clique para abrir e use **✕** para recolher — uma permissão
-pendente nunca é perdida ao recolher.
+pendente nunca é perdida ao recolher. O botão de paleta no cabeçalho abre os
+**10 temas** em um clique.
 
 <table>
   <tr>
@@ -48,6 +49,9 @@ pendente nunca é perdida ao recolher.
   <tr>
     <td align="center"><b>Soltar arquivo</b><br><img src="windows/screenshots/drop.png" width="640" alt="KAI vira uma caixa para receber arquivos"></td>
     <td align="center"><b>Ajustes</b><br><img src="windows/screenshots/settings.png" width="480" alt="Janela de ajustes do KAI"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>10 temas visuais</b><br><img src="windows/screenshots/themes.png" width="640" alt="Seletor de temas do KAI com dez opções"></td>
   </tr>
 </table>
 
@@ -133,8 +137,12 @@ dividir PDF, texto→Markdown e Markdown→texto.
 
 ### Tema e personalidade
 
-Quatro presets do **Cyber Aurora** (`cyber`, `sunset`, `matrix`, `rainbow`) com
-acento neon opcional; animações rodam apenas na ilha aberta e respeitam
+O botão **Alterar tema** (ícone de paleta) fica no cabeçalho da ilha e abre o
+seletor com **10 temas visuais**: Cyber aurora, Sunset neon, Matrix lime,
+Rainbow pulse, Ocean blue, Forest green, Ember red, Violet dream, Frost white e
+Midnight gold. Cada tema troca as cores da ilha (fundo, bordas, brilho e acento)
+e a escolha é salva em `settings.json`; há também um acento neon opcional. As
+animações rodam apenas na ilha aberta e na aba visível, e respeitam
 `prefers-reduced-motion`. O **KAI Vivo** reage a eventos com emotes, partículas e
 brilho; o **Orbit** organiza sessões por hash estável; o **wardrobe** troca a
 roupa do personagem; e o amigo pode ser arrastado para a área de trabalho.
@@ -230,11 +238,17 @@ sinalizar `Trojan:Win32/Wacatac.H!ml`, atualize as definições com
    mapeamento usa `StorePageMapping.mapping(pageSlug:, sandboxId:)`. Falha da loja
    mantém o resultado e o link, com aviso "Could not reach the store".
 4. **Ilha e experiência** — faixa de Spotify compacta, monitor de sistema sob
-   demanda, memória local, captura rápida, hoje, foco, conversion, Cyber Aurora,
-   Orbit, wardrobe e tutorial — sem alterar o estilo das telas já existentes.
-5. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **712**
+   demanda, memória local, captura rápida, hoje, foco, conversão, Orbit, wardrobe
+   e tutorial — sem alterar o estilo das telas já existentes.
+5. **10 temas visuais** — botão de paleta no cabeçalho da ilha; seis presets novos
+   (Ocean, Forest, Ember, Violet, Frost e Midnight) juntam-se aos quatro
+   originais, com tokens CSS próprios, nomes traduzidos nos 14 idiomas e o mesmo
+   `settings.json` — sem nova dependência, timer ou chamada de rede.
+6. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **712**
    testes Rust (0 falhas, 6 ignorados), `npm run pack` e instalação `/S` com exit 0.
-   Detalhes, hashes e decisões em [`FORK-PLAN.md`](FORK-PLAN.md).
+   O smoke pela UI Automation confirmou os 10 cartões, o clique em Ocean e a
+   captura real em `windows/screenshots/themes.png`. Detalhes, hashes e decisões
+   em [`FORK-PLAN.md`](FORK-PLAN.md).
 
 ---
 
