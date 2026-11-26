@@ -247,6 +247,8 @@ pelo instalador. Veja [Melhorias deste fork](#melhorias-deste-fork) e
    com resumo local traduzido, "Depois", instalador com SHA-256 e `/UPDATE`, e
    correção do reconhecimento dos caminhos `%LOCALAPPDATA%\KAI` e
    `Program Files\KAI` (antes só `\Coucou`, o que derrubava o "Atualizar agora").
+   O fluxo completo foi provado de 0.5.9 → 0.5.10: card "Saiu o KAI 0.5.10",
+   download com SHA-256 do release, instalação passiva e reinício automático.
 3. **Steam/Epic corrigidos** — `storesearch` sempre envia `cc`; `appdetails` usa
    `filters=price_overview,basic`; o país da Epic só em `price(country:)` e o
    mapeamento usa `StorePageMapping.mapping(pageSlug:, sandboxId:)`. Falha da loja
@@ -264,7 +266,9 @@ pelo instalador. Veja [Melhorias deste fork](#melhorias-deste-fork) e
    O smoke pela UI Automation confirmou os 10 cartões, o clique em Ocean e a
    captura real em `windows/screenshots/themes.png`. A release 0.5.10 passou pelo
    validador de *What's new* (14 idiomas) e gerou NSIS + MSI com `ProductVersion`
-   0.5.10. Detalhes, hashes e decisões em [`FORK-PLAN.md`](FORK-PLAN.md).
+   0.5.10. O smoke do updater de 0.5.9 → 0.5.10 terminou sem erros e com os
+   dados do usuário restaurados. Detalhes, hashes e decisões em
+   [`FORK-PLAN.md`](FORK-PLAN.md).
 
 ---
 

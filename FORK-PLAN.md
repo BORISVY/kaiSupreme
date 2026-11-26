@@ -1035,3 +1035,29 @@ nenhum processo `coucou` aberto.
   `KAI-Windows-0.5.10.msi` (13 946 880 bytes, SHA-256
   `0F3386D3519656DC8D05E1ED3B58F8864ABFB8DE03D6EF4D13DE8AD8900DEEEA`). O
   binário reporta `ProductVersion = 0.5.10`.
+- **Publicação:** commit `ed738d6` e tag `windows-v0.5.10` em `main`. O workflow
+  `windows.yml` (run `45847681305`) terminou com a release pública
+  https://github.com/BORISVY/kaiSupreme/releases/tag/windows-v0.5.10 — sem draft
+  e sem prerelease — com `KAI-Windows-0.5.10-setup.exe` (10 086 063 bytes,
+  `sha256:276172151c135de8410d031729577fa62af7d73539836170fee989ae5c910091`) e
+  `KAI-Windows-0.5.10.msi` (13 967 360 bytes,
+  `sha256:bf48a514e5f4874593efa5e27374a4a8a2ada2eb0c8a69748b3560cdb6a05292`).
+  O `## What's new` saiu da entrada pt-BR do `whats-new.json` (“Alterar tema”).
+- **Smoke do updater (UI Automation):** reinstalei a base 0.5.9 pelo instalador
+  guardado (`/S`, exit 0) e abri o app. A checagem ao abrir escreveu no log
+  `update: 0.5.10 is out (running 0.5.9)`; o botão do cabeçalho passou a exibir
+  `Saiu o KAI 0.5.10`. Como o anúncio automático é um evento único e pode ser
+  recusado se a ilha abrir expandida noutra aba, o teste clicou no botão de
+  atualizações para abrir o cartão — caminho “show”, sempre permitido. O cartão
+  mostrou `Saiu o KAI 0.5.10` e `Atualizar agora`; o clique encerrou o processo
+  0.5.9, o instalador rodou com `/P /UPDATE /R` e relançou o app já em 0.5.10.
+  O log registra `update: running the Setup installer for 0.5.10, quitting` e
+  `--- KAI 0.5.10 started ---`. O tooltip do botão de tema veio como
+  `Alterar tema · Aurora cibernética`, confirmando a melhoria no build
+  atualizado. Captura real em `C:\Users\joaop\AppData\Local\Temp\opencode\kai-updater-after.png`.
+  O script restaurou `settings.json`, `update.json` e a lista de jogos do backup
+  (o `update.json` final continua com `snoozedVersion: 0.6.0` e o `theme` com
+  `cyber`) e não deixou processo `coucou` aberto. A primeira tentativa do script
+  falhou por um bug do próprio teste (listar elementos de uma janela nula quando
+  o cartão não abria sozinho), não do app; corrigido o clique no botão, o smoke
+  terminou `UPDATER SMOKE OK`, exit 0.
