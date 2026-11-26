@@ -2,6 +2,12 @@
 
 Coucou is a native macOS app (`NotchBuddy/`); `windows/` is the Tauri version for Windows and Linux. Mochi, a small animated character living in the MacBook notch, shows AI coding agent sessions (Claude Code, Gemini CLI, Antigravity and more) and a few integrations, and lets the user approve, answer, chat and drop files from the notch.
 
+## Fork KAI (BORISVY/kaiSupreme) — mandatory rule
+
+- The root `README.md` is the storefront of this fork and **must be updated with every improvement**: a new feature, screen, fix, visual tweak, translation, updater/workflow change or dependency change. Before calling a task done, update the matching README section (features, screens/images, improvements, version) and check that image links still resolve.
+- Record decisions, hashes and validation results in `FORK-PLAN.md` as well.
+- Never publish a commit that changes app behaviour without the corresponding README update.
+
 ## Where things are
 - `NotchBuddy/Sources/App/` — Mac-only Swift code. `NotchBuddy/Sources/CoucouKit/` — code shared with the iPhone app (Mochi's BotEngine and outfits, pills, diff, models). `NotchBuddy/Sources/Phone/` — iPhone app (`CoucouPhone` target), with its widgets in `Sources/Widgets/` and the expanded approval notification in `Sources/NotificationContent/`. `NotchBuddy/Resources/sounds/` — the 28 WAV sounds. `NotchBuddy/project.yml` — XcodeGen project (never edit the `.xcodeproj` by hand).
 - `NotchBuddy/Sources/CoucouKit/PillCatalog.swift` — single source of truth for all declared pills (workspace tools, agents, AI providers, services). Every pill ID, color, category and subtitle lives here.

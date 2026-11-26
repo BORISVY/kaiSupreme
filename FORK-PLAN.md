@@ -942,3 +942,19 @@ nenhum processo `coucou` aberto.
   o log teve 3 linhas novas e **0 erros**. `settings.json`, `game-prices.json` e
   `update.json` foram repostos byte a byte dos backups e não ficou nenhum
   processo `coucou` aberto.
+
+## README do fork (2026-11-26)
+
+- O `README.md` raiz upstream foi **excluído** (`git rm`) e substituído por um
+  documento KAI em português: identidade 0.5.9, galeria com 7 capturas reais de
+  `windows/screenshots/`, ícone `windows/src-tauri/icons/icon.png`, inventário de
+  funcionalidades (agentes, chat/memória, foco, integrações, jogos, arquivos,
+  temas, atalhos), updater do fork, instalação, privacidade, melhorias e créditos.
+  Todos os links/caminhos relativos foram validados; nenhuma referência a
+  `Louis-CFM/coucou` ficou no README (Coucou/Mochi só aparecem nos créditos legais).
+- **Regra permanente** adicionada a `CLAUDE.md` e `CONTRIBUTING.md`, e também ao
+  próprio README: toda melhoria (feature, correção, tela, tradução, ajuste visual,
+  workflow ou dependência) atualiza o README no mesmo commit; mudanças visuais
+  adicionam/atualizam captura em `windows/screenshots/`; decisões e validação vão
+  para este `FORK-PLAN.md`. Um commit que muda o app sem mudar o README não deve
+  ser publicado.

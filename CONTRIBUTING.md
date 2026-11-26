@@ -2,6 +2,11 @@
 
 Thanks for wanting to help Mochi grow up! 🫶
 
+> **KAI fork rule:** every change — feature, fix, new screen, translation or
+> workflow tweak — must update the root `README.md` in the same change. Add or
+> refresh a screenshot under `windows/screenshots/` when the change is visual.
+> `FORK-PLAN.md` keeps the decisions and validation results.
+
 ## Getting started
 
 ```bash
