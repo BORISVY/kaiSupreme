@@ -448,8 +448,9 @@ installer isn't code-signed yet).
 On Linux the card and the tray item point to the release page: AppImage, .deb,
 .rpm and the Arch package are updated the way you installed them.
 
-To publish a version, bump `0.5.9` in `tauri.conf.json`, `package.json` and
-`Cargo.toml`, add its *What's new* entry, then push a `windows-vX.Y.Z` tag. The
+To publish a version, bump the version everywhere (now `0.5.10` in
+`tauri.conf.json`, `package.json`, `Cargo.toml` and the lockfiles), add its
+*What's new* entry, then push a `windows-vX.Y.Z` tag. The
 Windows workflow builds, publishes `KAI-Windows-X.Y.Z-setup.exe` and
 `KAI-Windows-X.Y.Z.msi` with a `## What's new` summary, and refreshes
 `windows-latest`.

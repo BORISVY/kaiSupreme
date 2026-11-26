@@ -51,6 +51,18 @@ Fixes:
 - **Instant page switches in Settings** *(Linux)* (#906 by @RomainBrocheton)
 - **The finished card goes away when a new prompt comes** (#587) and **the GitHub week strip is graded against its own week** (#611), by @rollecode
 
+## Windows and Linux 0.5.10 — November 26, 2026
+
+- **Ten visual themes** — a palette button in the island's header opens the
+  theme studio with ten presets: the four original Cyber Aurora looks plus
+  Ocean, Forest, Ember, Violet, Frost and Midnight. Each preset changes the
+  island's background, borders, glow and accent; the choice is saved in
+  `settings.json` through the same path as the other preferences. No new
+  dependency, timer, network call or animation was added
+- **The theme button names the active preset** — its tooltip and screen-reader
+  label now read, for example, *Change theme · Ocean blue*, so the current look
+  is visible without opening the picker
+
 ## Android 0.5.0 — November 13, 2026
 
 - **Coucou for Android 0.5.0**, by @Rhytam23 (versionCode 5)

@@ -6,7 +6,7 @@
 
 **Seus agentes de IA, suas integrações e o seu dia — no topo da tela.**
 
-![KAI 0.5.9](https://img.shields.io/badge/KAI-0.5.9-0A84FF?style=for-the-badge)
+![KAI 0.5.10](https://img.shields.io/badge/KAI-0.5.10-0A84FF?style=for-the-badge)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white&style=for-the-badge)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-FFC131?logo=tauri&logoColor=black&style=for-the-badge)
 ![Rust](https://img.shields.io/badge/Rust-backend-000?logo=rust&style=for-the-badge)
@@ -20,7 +20,7 @@ responder, aprovar, conversar e soltar arquivos sem sair do que está fazendo �
 ainda cuida de música, foco, memória local, preços de jogos e atualizações.
 
 O personagem, o ícone e os 29 sons do Windows são originais deste fork. **Versão
-atual do Windows/Linux: 0.5.9.** O código é MIT; os nomes e personagens originais
+atual do Windows/Linux: 0.5.10.** O código é MIT; os nomes e personagens originais
 de Coucou/Mochi permanecem reservados (veja [Licença e créditos](#licença-e-créditos)).
 
 ---
@@ -225,6 +225,20 @@ sinalizar `Trojan:Win32/Wacatac.H!ml`, atualize as definições com
 
 ---
 
+## Versões
+
+| Versão | Data | Destaque |
+|---|---|---|
+| [0.5.10](https://github.com/BORISVY/kaiSupreme/releases/tag/windows-v0.5.10) | 26 de novembro de 2026 | 10 temas visuais e botão que mostra o tema ativo |
+| 0.5.9 | 3 de novembro de 2026 | base do fork KAI com updater próprio |
+
+O Windows atualiza sozinho a partir dos releases `windows-vX.Y.Z`: uma checagem
+ao abrir, resumo traduzido, `Depois` por 24 h, download com SHA-256 e reinício
+pelo instalador. Veja [Melhorias deste fork](#melhorias-deste-fork) e
+[`FORK-PLAN.md`](FORK-PLAN.md).
+
+---
+
 ## Melhorias deste fork
 
 1. **Identidade KAI** — personagem, ícone, efeitos e 29 sons originais; renderer
@@ -243,12 +257,14 @@ sinalizar `Trojan:Win32/Wacatac.H!ml`, atualize as definições com
 5. **10 temas visuais** — botão de paleta no cabeçalho da ilha; seis presets novos
    (Ocean, Forest, Ember, Violet, Frost e Midnight) juntam-se aos quatro
    originais, com tokens CSS próprios, nomes traduzidos nos 14 idiomas e o mesmo
-   `settings.json` — sem nova dependência, timer ou chamada de rede.
+   `settings.json` — sem nova dependência, timer ou chamada de rede. O tooltip do
+   botão passou a nomear o tema ativo (por exemplo, `Alterar tema · Azul oceano`).
 6. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **712**
    testes Rust (0 falhas, 6 ignorados), `npm run pack` e instalação `/S` com exit 0.
    O smoke pela UI Automation confirmou os 10 cartões, o clique em Ocean e a
-   captura real em `windows/screenshots/themes.png`. Detalhes, hashes e decisões
-   em [`FORK-PLAN.md`](FORK-PLAN.md).
+   captura real em `windows/screenshots/themes.png`. A release 0.5.10 passou pelo
+   validador de *What's new* (14 idiomas) e gerou NSIS + MSI com `ProductVersion`
+   0.5.10. Detalhes, hashes e decisões em [`FORK-PLAN.md`](FORK-PLAN.md).
 
 ---
 

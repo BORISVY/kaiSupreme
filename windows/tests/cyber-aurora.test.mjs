@@ -145,6 +145,7 @@ test("the header exposes Orbit, Game prices and theme after Shortcuts, and Setti
     toggleSound() {},
   };
   const header = buildHeader(actions);
+  header.sync();
   const tabs = header.el.querySelector(".tabs").children;
   assert.equal(tabs.length, 11);
   assert.equal(tabs[8].getAttribute("title"), "Shortcuts");
@@ -154,7 +155,12 @@ test("the header exposes Orbit, Game prices and theme after Shortcuts, and Setti
   tabs[10].fire("click");
   const themeButton = header.el.querySelector(".theme-check");
   assert.ok(themeButton, "the main screen has a Change theme button");
-  assert.equal(themeButton.getAttribute("title"), "Change theme");
+  assert.equal(themeButton.getAttribute("title"), "Change theme · Cyber aurora");
+  State.settings.theme = "ocean";
+  header.sync();
+  assert.equal(themeButton.getAttribute("title"), "Change theme · Ocean blue");
+  assert.equal(themeButton.getAttribute("aria-label"), "Change theme · Ocean blue");
+  State.settings.theme = "cyber";
   themeButton.fire("click");
   assert.deepEqual(opened, ["orbit", "games", "theme"]);
 

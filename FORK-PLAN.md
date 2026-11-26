@@ -996,3 +996,42 @@ nenhum processo `coucou` aberto.
   em `windows/screenshots/themes.png` (720×320, pixels conferidos). O
   `settings.json` foi reposto byte a byte do backup (SHA-256 igual) e nenhum
   processo `coucou` ficou aberto.
+
+## Release Windows 0.5.10 — teste do updater (2026-11-26)
+
+- **Pedido:** inserir mais uma melhoria, subir a versão e ver como a atualização
+  funciona.
+- **Escolha:** `0.5.9 → 0.5.10`, não `0.6.0`: o `whats-new.json` e o `CHANGELOG`
+  já trazem um `0.6.0` do upstream com notícias que não são deste fork. A
+  melhoria escolhida foi mínima e verificável: o botão de paleta passou a nomear
+  o tema ativo no tooltip e no `aria-label` (`Change theme · Ocean blue`), sem
+  nova string de tradução, dependência, timer, permissão ou chamada de rede.
+- **Arquivos de versão:** `windows/src-tauri/tauri.conf.json`, `windows/Cargo.toml`,
+  `windows/package.json`, lockfiles (`package-lock.json`, `Cargo.lock`),
+  `windows/README.md` (instrução de publicação) e `linux/arch/PKGBUILD`. O
+  `current_version()` do updater vem de `CARGO_PKG_VERSION`, então os dois lados
+  (Rust e bundle) passam a concordar.
+- **Notas:** nova seção `Windows and Linux 0.5.10` no `CHANGELOG.md`; nova entrada
+  `0.5.10` no `windows/src/whats-new/whats-new.json` com ícone `paint` e 1 item
+  nas 14 línguas. Ordem verificada: `0.6.0`, `0.5.10`, `0.5.9`…
+- **README:** badge e prosa de versão atualizados; criada a seção **Versões** com
+  linha `| [0.5.10] | ... |` (o `release.sh` do Mac exige essa linha); item 5 das
+  melhorias agora cita o tooltip. Regra de atualização do README mantida.
+- **Validação até aqui:** `python scripts/test-whats-new.py windows` aprovou 1
+  item em 14 línguas para 0.5.10; `npx.cmd tsc --noEmit` exit 0; `npm.cmd test`
+  690/690; `cargo test --workspace --locked -- --test-threads=1` 712 + 35 tests,
+  0 falhas e 6 ignorados. O teste do header agora confirma o nome do tema ativo
+  e a troca para `ocean` após `sync()`.
+- **Plano de publicação:** commit, tag `windows-v0.5.10` e push. O workflow
+  `.github/workflows/windows.yml` deve publicar
+  `KAI-Windows-0.5.10-setup.exe` e `KAI-Windows-0.5.10.msi` com `## What's new`
+  vindo da entrada local. Uma cópia do instalador 0.5.9 foi guardada em
+  `C:\Users\joaop\AppData\Local\Temp\opencode\KAI-Windows-0.5.9-baseline-setup.exe`
+  (SHA-256 `EF758D02048DC8860B1255289DF844071D32CA485BD368E2768FFDC0F93174A6`)
+  para servir de base no smoke do updater.
+- **Pacotes locais:** `npm.cmd run pack` exit 0, com
+  `KAI-Windows-0.5.10-setup.exe` (10 075 996 bytes, SHA-256
+  `6DB004DBC84D544DE4087881CF4BB09ED0645AA9964C5ABCEC2FE5718A41B923`) e
+  `KAI-Windows-0.5.10.msi` (13 946 880 bytes, SHA-256
+  `0F3386D3519656DC8D05E1ED3B58F8864ABFB8DE03D6EF4D13DE8AD8900DEEEA`). O
+  binário reporta `ProductVersion = 0.5.10`.

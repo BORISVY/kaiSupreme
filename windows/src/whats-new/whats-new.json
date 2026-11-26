@@ -147,6 +147,46 @@
       ]
     },
     {
+      "version": "0.5.10",
+      "items": [
+        {
+          "icon": "paint",
+          "title": {
+            "en": "Change theme",
+            "zh-Hans": "更换主题",
+            "hi": "थीम बदलें",
+            "es": "Cambiar tema",
+            "ar": "تغيير السمة",
+            "fr": "Changer de thème",
+            "bn": "থিম বদলান",
+            "pt-BR": "Alterar tema",
+            "ru": "Сменить тему",
+            "id": "Ubah tema",
+            "de": "Thema wechseln",
+            "tr": "Temayı değiştir",
+            "ko": "테마 변경",
+            "ja": "テーマを変更"
+          },
+          "detail": {
+            "en": "Ten colour themes, one click from the island — the active one is shown on the button.",
+            "zh-Hans": "十种配色主题，在岛上一点即换 —— 按钮会显示当前主题。",
+            "hi": "दस रंग थीम, आइलैंड से एक क्लिक में — सक्रिय थीम बटन पर दिखती है।",
+            "es": "Diez temas de color, a un clic desde la isla; el activo aparece en el botón.",
+            "ar": "عشرة ألوان للسمة، بنقرة واحدة من الجزيرة — السمة الحالية تظهر على الزر.",
+            "fr": "Dix thèmes de couleur, à un clic depuis l'île — le thème actif s'affiche sur le bouton.",
+            "bn": "দশটি রঙের থিম, আইল্যান্ড থেকে এক ক্লিকে — বর্তমান থিম বাটনে দেখা যায়।",
+            "pt-BR": "Dez temas de cor, a um clique da ilha — o ativo aparece no botão.",
+            "ru": "Десять цветовых тем: один клик на острове — текущая видна на кнопке.",
+            "id": "Sepuluh tema warna, sekali klik dari island — tema aktif tampil di tombol.",
+            "de": "Zehn Farbthemen, mit einem Klick von der Insel – das aktive steht auf dem Button.",
+            "tr": "On renk teması, adadan tek tıkla — etkin tema düğmede görünür.",
+            "ko": "색상 테마 10개, 아일랜드에서 한 번 클릭 — 현재 테마가 버튼에 표시됩니다.",
+            "ja": "10色のテーマを島からワンクリックで切替。現在のテーマはボタンに表示されます。"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.5.9",
       "items": [
         {

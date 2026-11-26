@@ -7,6 +7,7 @@ import { ICONS } from "./icons";
 import { Ticker } from "./ticker";
 import { State, type AgentTask, type ChatMessage } from "../core/state";
 import { washRGBA, type IslandViewName, type Wash } from "../core/layout";
+import { themeDef } from "../core/theme";
 import { createMiniBot, pruneMiniBots } from "../mochi/minibots";
 import { buildPrompt } from "./chat";
 import { buildHistory } from "./history";
@@ -272,6 +273,12 @@ export function buildHeader(actions: ViewActions): ViewHost {
       updateBtn.title = latest ? t("KAI {version} is out", { version: latest.version }) : t("Updates");
       updateBtn.setAttribute("aria-label", updateBtn.title);
       themeBtn.classList.toggle("on", v === "theme");
+      // The button doubles as a small status: the active preset is named in the
+      // tooltip and for screen readers, without adding a visible pill or a key.
+      const themeLabel = `${t("Change theme")} · ${t(themeDef(State.settings.theme).label)}`;
+      themeBtn.title = themeLabel;
+      themeBtn.setAttribute("title", themeLabel);
+      themeBtn.setAttribute("aria-label", themeLabel);
       gearBtn.classList.toggle("on", v === "settings");
       clear(gearBtn);
       gearBtn.append(v === "settings" ? svg(ICONS.gearFill, 18) : svg(ICONS.gearLine, 18, { stroke: 1.6 }));
