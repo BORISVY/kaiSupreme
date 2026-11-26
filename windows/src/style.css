@@ -1,0 +1,6061 @@
+/* Coucou for Windows — same palette, sizes and type scale as the macOS island.
+   Every colour below is copied from the Swift views. */
+
+:root {
+  color-scheme: dark;
+
+  /* After the Latin fonts: the scripts of the other interface languages —
+     Devanagari and Bengali (Nirmala UI), Simplified Chinese (Microsoft YaHei)
+     on Windows, the Noto families on Linux. Arabic and Cyrillic are in Segoe UI. */
+  --font: system-ui, "Segoe UI Variable Text", "Segoe UI", "Segoe UI Emoji", "Nirmala UI",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali",
+    "Noto Sans Arabic", "Noto Sans CJK SC", "Noto Sans SC", "Droid Sans Fallback", sans-serif;
+  --mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  --ink: #f5f6f8;        /* primary text */
+  --ink-2: #f1f2f4;
+  --dim: #9398a1;
+  --dim-2: #8e939c;
+  --dim-3: #6b7079;
+  --dim-4: #5f646d;
+  --dim-5: #4b5563;
+  --card: #141518;
+  --card-flat: #0e0f11;
+  --tab-on: #1d1f23;
+  --hairline: rgba(255, 255, 255, 0.035);
+  --red: #f4505e;
+  --red-text: #ff8d97;
+  --green: #22c55e;
+  --green-2: #34d399;
+  --amber: #f5a524;
+  --cyan: #22d3ee;
+  --indigo: #6366f1;
+  --pink: #f472b6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+#root {
+  position: fixed;
+  inset: 0;
+}
+
+/* Invisible strip that wakes the island when it is hidden. */
+#wake-strip {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 6px;
+  background: transparent;
+}
+
+/* ── Island ─────────────────────────────────────────────────────────────── */
+
+#island {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  background: #000;
+  border-radius: 0 0 14px 14px;
+  overflow: visible;
+  will-change: width, height, transform;
+}
+
+#island-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+#bot-canvas,
+#greeting-canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The drop sequence. Sits under the header and takes over the island body; it
+   cross-fades in and out, so the last frame stays up while the views return. */
+#upload-layer {
+  position: absolute;
+  top: 0;
+  width: 640px;
+  height: 176px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease-in-out;
+}
+
+#upload-layer.on {
+  opacity: 1;
+}
+
+#upload-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+#upload-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+/* KAI's quiet day summary. Ctrl+D in the chat only; counts, never messages. */
+.kai-digest {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 20;
+  display: none;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 12px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: #141518;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.kai-digest.on {
+  display: flex;
+}
+
+.kai-digest-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px var(--font);
+  color: var(--ink);
+}
+
+.kai-digest-day {
+  color: var(--dim-3);
+  font-weight: 400;
+}
+
+.kai-digest-close {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--dim);
+  font: 400 13px var(--font);
+  line-height: 16px;
+  cursor: default;
+}
+
+.kai-digest-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kai-digest-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  font: 400 11.5px var(--font);
+  color: var(--dim);
+}
+
+.kai-digest-row b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.kai-digest-empty {
+  font: 400 11.5px var(--font);
+  color: var(--dim-3);
+}
+
+/* Ctrl+/: KAI's own palette. It lives above the island like the digest, uses
+   only .kai-* classes and fits inside the expanded island without resizing it. */
+.kai-palette {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 21;
+  display: none;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 9px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  background: #141518;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.kai-palette.on {
+  display: flex;
+}
+
+.kai-palette-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 3px 2px;
+  font: 600 11.5px var(--font);
+  color: var(--ink);
+}
+
+.kai-palette-head .kai-palette-key {
+  margin-left: auto;
+  color: var(--dim-3);
+  font-weight: 400;
+}
+
+.kai-palette-close {
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--dim);
+  font: 400 13px var(--font);
+  line-height: 15px;
+  cursor: default;
+}
+
+.kai-palette-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kai-palette-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: 400 11.5px var(--font);
+  color: var(--dim);
+  text-align: left;
+  cursor: default;
+}
+
+.kai-palette-row:hover,
+.kai-palette-row:focus-visible {
+  background: rgba(99, 102, 241, 0.22);
+  color: var(--ink);
+  outline: none;
+}
+
+.kai-palette-row .kai-palette-key {
+  min-width: 14px;
+  color: var(--dim-3);
+  font: 600 10px var(--font);
+  text-align: right;
+}
+
+/* KAI's focus overlay: the timer and the quiet switches, reached from the
+   palette. It lives above the island, uses only .kai-focus-* classes, and its
+   one-second tick exists only while this overlay is on screen. */
+.kai-focus {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 22;
+  display: none;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  background: #141518;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.kai-focus.on {
+  display: flex;
+}
+
+.kai-focus-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 3px 2px;
+  font: 600 11.5px var(--font);
+  color: var(--ink);
+}
+
+.kai-focus-head .kai-focus-key {
+  margin-left: auto;
+  color: var(--dim-3);
+  font: 400 10px var(--font);
+}
+
+.kai-focus-close {
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--dim);
+  font: 400 13px var(--font);
+  line-height: 15px;
+  cursor: default;
+}
+
+.kai-focus-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.kai-focus-status {
+  color: var(--dim-3);
+  font: 400 10.5px var(--font);
+  text-align: center;
+}
+
+.kai-focus-time {
+  color: var(--ink);
+  font: 600 34px/1.1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.kai-focus-phase {
+  margin-bottom: 2px;
+  color: var(--dim);
+  font: 500 11px var(--font);
+}
+
+.kai-focus-actions,
+.kai-focus-toggles {
+  display: flex;
+  width: 100%;
+  gap: 5px;
+}
+
+.kai-focus-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--dim);
+  font: 500 11px var(--font);
+  cursor: default;
+}
+
+.kai-focus-btn:hover,
+.kai-focus-btn:focus-visible {
+  background: rgba(99, 102, 241, 0.22);
+  color: var(--ink);
+  outline: none;
+}
+
+.kai-focus-btn.primary {
+  border-color: rgba(99, 102, 241, 0.5);
+  color: var(--ink);
+}
+
+.kai-focus-btn.on {
+  border-color: rgba(99, 102, 241, 0.5);
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--ink);
+}
+
+.kai-focus-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 1px 2px;
+  color: var(--dim);
+  font: 400 11px var(--font);
+}
+
+.kai-focus-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kai-focus-step b {
+  min-width: 20px;
+  color: var(--ink);
+  font: 600 11px var(--font);
+  text-align: center;
+}
+
+.kai-focus-step .kai-focus-btn {
+  flex: 0 0 22px;
+  min-width: 22px;
+  padding: 2px 0;
+  line-height: 14px;
+}
+
+/* Invisible hit areas over the buttons the canvas paints. */
+.upload-hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* The ordinary views step aside while the sequence owns the body. The active
+   view sets pointer-events back to auto, which beats the parent's none: it has
+   to be switched off too, or its invisible card swallows the canvas buttons. */
+#views.hidden-by-upload {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease-in-out;
+}
+
+#views.hidden-by-upload .view.on {
+  pointer-events: none;
+}
+
+#bot-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(6px);
+  transition: opacity 0.4s ease-in-out, background 0.4s ease-in-out;
+}
+
+#countdown {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
+  width: 0;
+}
+
+/* Compact 2×2 mini grid, to the right of the notch. */
+#mini-grid {
+  position: absolute;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  grid-template-columns: 13px 13px;
+  grid-auto-rows: 13px;
+  gap: 3px;
+  pointer-events: none;
+  transition: opacity 0.25s ease-in-out;
+}
+
+/* Compact Claude plan gauge, next to the agent dots in the compact island. */
+#compact-plan {
+  --plan: #6b7079;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--plan) 14%, transparent);
+  border-radius: 999px;
+  background: #0e0f11;
+  color: var(--dim-3);
+  font: 600 10px var(--font);
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out, right 0.2s ease, background 0.18s, border-color 0.18s, color 0.18s;
+  user-select: none;
+  z-index: 2;
+}
+
+#compact-plan:hover {
+  background: color-mix(in srgb, var(--plan) 18%, transparent);
+  border-color: color-mix(in srgb, var(--plan) 55%, transparent);
+  color: color-mix(in srgb, var(--plan) 70%, white);
+}
+
+#compact-plan .compact-plan-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--plan);
+  flex-shrink: 0;
+}
+
+/* Date and time in the middle of the compact island, between Mochi and the grid. */
+#island-clock {
+  position: absolute;
+  left: 50px;
+  right: 56px;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  transition: opacity 0.25s ease-in-out;
+}
+
+/* The closed island's one line (core/closed.ts): the time, the plan, the song. */
+#island-closed {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: rgba(245, 246, 248, 0.92);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease-in;
+}
+
+#island-closed.on {
+  opacity: 1;
+  transition: opacity 0.3s ease-out 0.12s;
+}
+
+/* KAI stays on the left of the folded island; the three numbers sit beside
+   him. Only set while the System pill is declared, so the other closed styles
+   keep their centred single line. */
+#island-closed.system {
+  justify-content: flex-start;
+  padding: 0 10px 0 34px;
+  gap: 5px;
+  font-size: 10.5px;
+  letter-spacing: 0;
+}
+
+#island-closed .text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+#island-closed .dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+#island-closed.note::before {
+  content: "♪";
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #1ed760;
+}
+
+/* A mini Mochi: the slot is the body, the canvas is larger and overflows it so
+   hands, badges and particles are not cut off. */
+.mini {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.mini canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ── Content shell (expanded) ───────────────────────────────────────────── */
+
+#content {
+  position: absolute;
+  inset: 0;
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.2s ease-in-out;
+}
+
+#header {
+  height: 34px;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  margin: 0 -10px;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.tabs {
+  display: flex;
+  gap: 5px;
+  padding-left: 14px;
+}
+
+.tab {
+  width: 30px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  border-radius: 11px;
+  color: var(--dim-2);
+  cursor: default;
+}
+
+.tab:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #b0b5be;
+}
+
+.tab.on {
+  background: var(--tab-on);
+  color: var(--ink);
+}
+
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+  padding-right: 16px;
+}
+
+.header-actions button {
+  border: 0;
+  background: transparent;
+  color: var(--dim-2);
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+
+.header-actions button.on {
+  color: var(--ink);
+}
+
+/* The Update button is always in the header; the dot only appears when a
+   newer release is known. No animation: idle KAI stays at 0 % CPU. */
+.header-actions .update-check {
+  position: relative;
+}
+
+.header-actions .update-check.available {
+  color: #3b82f6;
+}
+
+.header-actions .update-check.available::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+#views {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.16s ease-in;
+}
+
+.view.on {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  transition: opacity 0.3s ease-out 0.16s, transform 0.3s cubic-bezier(0.3, 1.2, 0.4, 1) 0.16s;
+}
+
+/* A view that is not on is only transparent, not gone: an infinite animation
+   inside it (the drop frame's marching dashes) would keep the webview
+   repainting every frame for as long as the app runs, island hidden or not. */
+.view:not(.on) * {
+  animation-play-state: paused;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+
+.card {
+  position: relative;
+  height: 100%;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.card.wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    280px 280px at 50% 130%,
+    var(--wash) 0%,
+    rgba(0, 0, 0, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  display: inline-block;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+
+.btn {
+  font: 500 12.5px var(--font);
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 999px;
+  cursor: default;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.08s ease-out, background 0.12s ease-out;
+}
+
+.btn:active {
+  transform: scale(0.94);
+}
+
+.btn.primary {
+  background: var(--ink);
+  color: #0b0c0e;
+}
+
+.btn.secondary {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--ink-2);
+}
+
+.btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.btn .kbd {
+  font-size: 10.5px;
+  padding: 0 4px;
+  border-radius: 4px;
+  opacity: 0.55;
+}
+
+.btn.primary .kbd {
+  border: 1px solid rgba(0, 0, 0, 0.4);
+}
+
+.btn.secondary .kbd {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  font: 500 11px var(--font);
+  cursor: default;
+}
+
+.icon-btn {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--dim-4);
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+
+/* ── Overview ───────────────────────────────────────────────────────────── */
+
+.overview {
+  display: flex;
+  gap: 10px;
+  height: 100%;
+}
+
+.overview > .left {
+  flex: 0 0 322px;
+  width: 322px;
+}
+
+.overview > .right {
+  flex: 1 1 auto;
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+  padding-top: 10px;
+}
+
+.who {
+  padding: 0 36px 0 108px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.who .name {
+  font: 600 12px var(--font);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.who .tool {
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+}
+
+.who .count {
+  font: 400 11px var(--font);
+  color: var(--dim-3);
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.jump {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+}
+
+/* Folds a waiting permission card or question away without answering it. */
+.fold {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+}
+
+/* Ticker */
+
+.ticker {
+  position: relative;
+  height: 44px;
+  margin: 6px 12px 0 108px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 85%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 85%, transparent 100%);
+}
+
+.ticker-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.ticker-row .tick-icon {
+  width: 12px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 12px;
+  color: var(--dim-2);
+}
+
+.ticker-row .tick-text {
+  font: 500 13px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Live diff step: file name, then +N −M right after it (TickerRowView). */
+.ticker-row .tick-count {
+  flex: 0 0 auto;
+  margin-left: -6px; /* no row gap: the counts sit right after the name */
+  font: 500 10px var(--mono);
+  white-space: pre;
+}
+
+.ticker-row .tick-count .plus {
+  color: var(--green);
+}
+
+.ticker-row .tick-count .minus {
+  color: var(--red);
+}
+
+/* ── Diff card (overview, left card) — DiffCardView ─────────────────────── */
+
+.diff-card {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 10px 4px 108px;
+}
+
+.diff-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0 3px;
+  min-width: 0;
+}
+
+.diff-back {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: default;
+}
+
+.diff-back b {
+  font: 600 12px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.diff-head .grow {
+  flex: 1 1 auto;
+}
+
+.diff-head .tick-count {
+  flex: 0 0 auto;
+  font: 500 10px var(--mono);
+}
+
+.diff-head .plus {
+  color: var(--green);
+}
+
+.diff-head .minus {
+  color: var(--red);
+}
+
+.diff-head .icon-btn {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.diff-note {
+  font: 400 10.5px var(--font);
+  color: var(--dim-3);
+}
+
+.diff-lines {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  user-select: text;
+}
+
+.diff-lines::-webkit-scrollbar {
+  display: none;
+}
+
+.diff-line {
+  display: flex;
+  min-height: 14px; /* an empty line still takes a row */
+  font: 400 10.5px/1.35 var(--mono);
+  color: var(--dim-3);
+}
+
+.diff-line .sym {
+  flex: 0 0 12px;
+  color: #454850;
+}
+
+.diff-line .txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.diff-line.added {
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+}
+
+.diff-line.added .sym {
+  color: var(--green);
+}
+
+.diff-line.removed {
+  background: rgba(244, 80, 94, 0.12);
+  color: #fca5a5;
+}
+
+.diff-line.removed .sym {
+  color: var(--red);
+}
+
+/* Shimmer sweep, 2.2 s — same as TickerShimmerText / ShimmeringText */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    #7c818a 0%,
+    #f2f3f5 40%,
+    #7c818a 70%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 2.2s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+/* ── Agent pills ────────────────────────────────────────────────────────── */
+
+.pills {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 28px;
+  gap: 4px;
+  align-content: center;
+  padding: 0 8px;
+}
+
+.pill {
+  position: relative;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--card-flat);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  cursor: default;
+  transition: transform 0.2s cubic-bezier(0.3, 1.2, 0.4, 1), background 0.18s, border-color 0.18s,
+    box-shadow 0.18s, filter 0.18s;
+}
+
+.pill .mini {
+  margin-left: 7px;
+}
+
+.pill .lbl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 600 10px var(--font);
+  color: var(--dim-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 8px 0 34px;
+  pointer-events: none;
+}
+
+.pill:hover {
+  transform: scale(1.04);
+  filter: brightness(1.06);
+}
+
+.pill-badge {
+  position: absolute;
+  top: -3px;
+  right: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0b0c0e;
+  display: grid;
+  place-items: center;
+}
+
+.pill-badge i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #000;
+}
+
+.pill-badge svg {
+  width: 6px;
+  height: 6px;
+}
+
+/* ── Generic text blocks ────────────────────────────────────────────────── */
+
+.title {
+  font: 600 15px var(--font);
+}
+
+/* Claude's final message on the finished card: one line, never past the card. */
+.title.one-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.sub {
+  font: 400 13px var(--font);
+  color: var(--dim);
+}
+
+.detail {
+  font: 400 12px var(--font);
+  color: var(--red-text);
+}
+
+.who-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 400 12px var(--font);
+  color: var(--dim-2);
+}
+
+.who-row .n {
+  font: 600 12px var(--font);
+  color: var(--ink);
+}
+
+.code {
+  font: 400 12px var(--mono);
+  color: #e8e9ec;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 5px 10px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+
+.stack {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Options to pick from when Claude Code asks a question. */
+.actions.options {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.question-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.btn.off {
+  opacity: 0.4;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+}
+
+/* ── Settings view (in-island) ──────────────────────────────────────────── */
+
+.settings-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 12.5px var(--font);
+  color: #c5c8cd;
+}
+
+.switch {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.15);
+  flex: 0 0 32px;
+  transition: background 0.18s;
+  cursor: default;
+  border: 0;
+}
+
+.switch.on {
+  background: var(--green);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s;
+}
+
+.switch.on::after {
+  transform: translateX(14px);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+  width: 72px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.seg {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.seg button {
+  font: 400 11px var(--font);
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dim-3);
+  cursor: default;
+}
+
+.seg button.on {
+  background: #252830;
+  color: var(--ink);
+}
+
+/* ── Utility ────────────────────────────────────────────────────────────── */
+
+.grow {
+  flex: 1 1 auto;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ── Chat (prompt view) ─────────────────────────────────────────────────── */
+
+.chat-card {
+  overflow: hidden;
+}
+
+.chat-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 14px 84px;
+}
+
+.chip-row:empty {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font: 400 11.5px var(--font);
+  color: var(--ink-2);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  transform: scale(1.06);
+  transition: border-color 0.3s ease-out 0.45s, transform 0.3s ease-out 0.45s;
+}
+
+.chip.settled {
+  border-color: rgba(255, 255, 255, 0);
+  transform: scale(1);
+}
+
+.chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b5b, #f7b32b, #2dd4a7, #38bdf8, #a78bfa);
+}
+
+.chat-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.chat-row {
+  display: flex;
+}
+
+.chat-row.user {
+  justify-content: flex-end;
+  padding-left: 32px;
+}
+
+.bubble {
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  padding: 6px 10px;
+  font: 400 12.5px var(--font);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.reply {
+  font: 400 12.5px var(--font);
+  color: #b0b5be;
+  white-space: pre-wrap;
+  padding-right: 8px;
+  user-select: text;
+  /* Answers are Markdown blocks (views/markdown.ts), spaced as ChatMarkdownView. */
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ── Markdown in the answers ─────────────────────────────────────────────── */
+
+.md-p {
+  font: 400 12.5px var(--font);
+  color: #b0b5be;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md-h {
+  font: 600 13px var(--font);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.md-h1 {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.reply strong {
+  color: #e8e9ec;
+  font-weight: 600;
+}
+
+.md-code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  font: 400 11.5px var(--mono);
+  color: #c8cdd4;
+}
+
+.md-link {
+  color: #60a5fa;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.md-pre {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: #0d0e12;
+}
+
+.md-pre pre {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 400 11px var(--mono);
+  color: #c8cdd4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md-copy {
+  flex: 0 0 22px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--dim-3);
+  cursor: default;
+}
+
+.md-copy:hover {
+  color: var(--dim);
+}
+
+.md-copy.done {
+  color: var(--green);
+}
+
+.md-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.md-bullet {
+  flex: 0 0 auto;
+  min-width: 10px;
+  font: 400 12.5px var(--font);
+  color: var(--dim-3);
+}
+
+.md-quote {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.md-quote i {
+  flex: 0 0 2px;
+  border-radius: 1px;
+  background: var(--dim-5);
+}
+
+.md-quote .md-p {
+  color: #8a8f98;
+}
+
+.md-rule {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  opacity: 0.3;
+}
+
+.typing {
+  display: flex;
+  gap: 4px;
+  padding: 4px 2px;
+}
+
+.typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dim-3);
+  animation: typing 0.9s ease-in-out infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+@keyframes typing {
+  0%, 100% { transform: scale(0.6); }
+  50% { transform: scale(1.2); }
+}
+
+/* ── Provider and model switcher (PromptView's model button) ─────────────── */
+
+.model-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 10px;
+}
+
+.model-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #5c6370;
+  cursor: default;
+}
+
+.model-btn:hover:not(:disabled),
+.model-btn.open {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.model-btn:disabled {
+  opacity: 0.6;
+}
+
+.model-dot {
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.model-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 10.5px var(--font);
+  color: #7b8089;
+}
+
+.picker {
+  display: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #16171b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chat-body.picking .picker {
+  display: flex;
+}
+
+.chat-body.picking .chat-log,
+.chat-body.picking .chip-row {
+  display: none;
+}
+
+.picker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.picker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  font: 400 11.5px var(--font);
+  color: #c8cdd4;
+  cursor: default;
+}
+
+.picker-chip.on {
+  font-weight: 600;
+  color: var(--ink-2);
+  /* Plain fallbacks for WebKitGTK builds without color-mix(). */
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.picker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.picker-rule {
+  flex: 0 0 1px;
+  background: rgba(255, 255, 255, 0.2);
+  opacity: 0.4;
+}
+
+.picker-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.picker-model {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #c8cdd4;
+  font: 400 12px var(--font);
+  text-align: left;
+  cursor: default;
+}
+
+.picker-model:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.picker-model.on {
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.picker-model-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+  font: 400 11px var(--font);
+  color: #8a8f98;
+}
+
+.picker-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #60a5fa;
+  font: inherit;
+  cursor: default;
+}
+
+.chat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+}
+
+.chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 13px var(--font);
+  outline: none;
+  cursor: text;
+}
+
+.chat-input::placeholder {
+  color: var(--dim-3);
+}
+
+.send-btn {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #0b0c0e;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  transition: transform 0.08s ease-out;
+}
+
+.send-btn:active {
+  transform: scale(0.94);
+}
+
+/* The send button while an answer is on its way: the same button, now Stop. */
+.send-btn.stop {
+  background: #f4505e;
+  color: #ffffff;
+}
+
+/* KAI's local memory: a small button in the chat's model row, and a panel
+   above the input. It is mounted only in the prompt view; nothing else grows. */
+.kai-memory-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font: 500 10.5px var(--font);
+  color: #7b8089;
+  cursor: default;
+}
+
+.kai-memory-btn.on {
+  background: rgba(99, 102, 241, 0.75);
+  color: #fff;
+}
+
+/* The clipboard chip is icon-only: a click is the only moment KAI reads it. */
+.kai-clip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #7b8089;
+  cursor: default;
+}
+
+.kai-clip-btn:hover,
+.kai-clip-btn:focus-visible {
+  background: rgba(99, 102, 241, 0.3);
+  color: var(--ink);
+  outline: none;
+}
+
+.kai-clip-btn.empty {
+  background: rgba(244, 80, 94, 0.25);
+  color: #f4505e;
+}
+
+.kai-memory {
+  position: absolute;
+  left: 84px;
+  right: 16px;
+  bottom: 78px;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: #141518;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.kai-memory.on {
+  display: flex;
+}
+
+.kai-memory-head {
+  font: 600 11px var(--font);
+  color: var(--ink-2);
+}
+
+.kai-memory-list {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kai-memory-empty {
+  font: 400 11px var(--font);
+  color: var(--dim-3);
+}
+
+.kai-memory-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font: 400 11.5px var(--font);
+  color: var(--ink-2);
+}
+
+.kai-memory-item > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+  user-select: text;
+}
+
+.kai-memory-remove {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--dim);
+  font: 400 12px var(--font);
+  line-height: 14px;
+  cursor: default;
+}
+
+.kai-memory-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kai-memory-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: var(--ink);
+  font: 400 11.5px var(--font);
+  outline: none;
+  cursor: text;
+}
+
+.kai-memory-input::placeholder {
+  color: var(--dim-3);
+}
+
+.kai-memory-save {
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.8);
+  color: #fff;
+  font: 500 10.5px var(--font);
+  cursor: default;
+}
+
+/* ── New Claude Code session (views/launch.ts, Mac LaunchView) ─────────── */
+
+.launch-body {
+  padding: 4px 16px 4px 98px;
+  justify-content: center;
+  gap: 8px;
+}
+
+.launch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.launch-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 600 14px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.launch-project {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 190px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #c9cdd4;
+  cursor: default;
+}
+
+.launch-project:hover,
+.launch-project.open {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.launch-project svg {
+  flex: 0 0 auto;
+}
+
+.launch-project-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 11px var(--font);
+}
+
+.launch-send:disabled {
+  opacity: 0.4;
+}
+
+.launch-hint {
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.launch-hint.is-failed {
+  color: #f4505e;
+}
+
+.launch-menu {
+  display: none;
+  max-height: 72px;
+}
+
+.launch-body.choosing .launch-menu {
+  display: flex;
+}
+
+.launch-body.choosing .launch-bar,
+.launch-body.choosing .launch-hint {
+  display: none;
+}
+
+/* ── Past chats (views/history.ts, Windows and Linux) ───────────────────── */
+
+.history-card {
+  overflow: hidden;
+}
+
+.history-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 12px 14px 12px 112px;
+}
+
+.history-list {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: default;
+}
+
+.history-row:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.history-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.history-title {
+  font: 500 12.5px var(--font);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-date {
+  font: 400 10.5px var(--font);
+  color: var(--dim-2);
+}
+
+.history-del {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dim-2);
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+
+.history-del:hover {
+  background: rgba(244, 80, 94, 0.18);
+  color: #f4505e;
+}
+
+.history-empty {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  text-align: center;
+  font: 400 12px var(--font);
+  color: var(--dim-2);
+}
+
+/* ── Sessions on the drop card (views/session-drop.ts, Mac SessionDropTargets) */
+
+#session-drop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+#session-drop.on {
+  display: block;
+}
+
+#session-drop .sd-title {
+  position: absolute;
+  font: 500 10.5px var(--font);
+  line-height: 14px;
+  color: var(--dim-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#session-drop .sd-row {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.07);
+  color: #d5d7db;
+  font: 400 11.5px var(--font);
+  transition: background 0.12s ease-out, color 0.12s ease-out, border-color 0.12s ease-out;
+}
+
+#session-drop .sd-row span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#session-drop .sd-row.over {
+  color: #34d399;
+  font-weight: 600;
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.7);
+}
+
+/* ── Drop zone ──────────────────────────────────────────────────────────── */
+
+.drop-card {
+  background: var(--card-flat);
+  border: 0;
+}
+
+.drop-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.drop-frame rect {
+  stroke: rgba(255, 255, 255, 0.13);
+  animation: dash-march 1.1s linear infinite, dash-breathe 7s ease-in-out infinite;
+}
+
+.drop-card.over {
+  background: radial-gradient(200px 200px at 50% 100%, rgba(34, 197, 94, 0.13), transparent 70%),
+    var(--card-flat);
+}
+
+.drop-card.over .drop-frame rect {
+  stroke: rgba(34, 197, 94, 0.65);
+  animation: dash-march 1.1s linear infinite;
+}
+
+@keyframes dash-march {
+  to { stroke-dashoffset: -11; }
+}
+
+@keyframes dash-breathe {
+  0%, 100% { stroke: rgba(255, 255, 255, 0.11); }
+  50% { stroke: rgba(255, 255, 255, 0.15); }
+}
+
+.drop-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding-left: 196px;
+}
+
+.drop-title {
+  font: 500 13px var(--font);
+  color: #d5d7db;
+  transition: color 0.2s;
+}
+
+.drop-card.over .drop-title {
+  color: var(--green-2);
+}
+
+.drop-tags {
+  display: flex;
+  gap: 6px;
+}
+
+.drop-tags span {
+  font: 400 11px var(--font);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #b9bdc4;
+}
+
+/* ── Uploading ──────────────────────────────────────────────────────────── */
+
+.up-card {
+  background: radial-gradient(260px 260px at 50% 140%, rgba(52, 211, 153, 0.14), transparent 70%),
+    var(--card);
+}
+
+.up-card.done {
+  background: radial-gradient(260px 260px at 50% 140%, rgba(52, 211, 153, 0.28), transparent 70%),
+    var(--card);
+}
+
+.up-row {
+  position: absolute;
+  left: 26px;
+  top: 36px;
+  width: 526px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 12.5px var(--font);
+  color: #a9adb5;
+}
+
+.up-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.up-name.done {
+  color: var(--green-2);
+  font-weight: 600;
+}
+
+.up-pct {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  flex: 0 0 auto;
+}
+
+.up-track {
+  position: absolute;
+  left: 26px;
+  top: 58px;
+  width: 526px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.up-fill {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1fa87a, #34d399);
+}
+
+.up-glow {
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 28px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(110, 231, 183, 0.45);
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+/* ── Integration cards (overview, left card) ────────────────────────────── */
+
+.left-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+
+.int-card {
+  padding: 10px 12px 0 108px;
+  display: flex;
+  flex-direction: column;
+}
+
+.int-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 24px;
+}
+
+.int-head b {
+  font: 600 12px var(--font);
+  color: var(--ink);
+}
+
+.int-head > span {
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+}
+
+.int-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+}
+
+.int-total span {
+  font: 500 11px var(--font);
+  color: #c5c8cd;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+.int-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 4px;
+  font: 400 11px var(--font);
+  color: var(--dim-3);
+}
+
+.int-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.int-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 5px;
+}
+
+.int-rows.tight {
+  gap: 2px;
+  padding-top: 4px;
+}
+
+.int-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  min-width: 0;
+}
+
+.int-name {
+  font: 500 11px var(--font);
+  color: #9398a1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.int-row.first .int-name {
+  color: #c5c8cd;
+}
+
+.int-ago {
+  font: 400 10px var(--font);
+  color: var(--dim-3);
+  flex: 0 0 auto;
+}
+
+.int-sub {
+  font: 400 10px var(--font);
+  color: #4d5159;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.int-amount {
+  font: 500 11px var(--mono);
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.int-time {
+  font: 500 10px var(--mono);
+  color: #c9956a;
+  flex: 0 0 auto;
+}
+
+.int-more,
+.int-back {
+  border: 0;
+  background: transparent;
+  color: var(--dim-3);
+  display: grid;
+  place-items: center;
+  cursor: default;
+  flex: 0 0 auto;
+}
+
+.int-more {
+  width: 18px;
+  height: 18px;
+}
+
+.int-back {
+  width: 28px;
+  height: 28px;
+}
+
+.int-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  padding-right: 12px;
+}
+
+.int-stat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.int-stat-icon {
+  width: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.int-stat-label {
+  font: 400 11px var(--font);
+  color: var(--dim-3);
+}
+
+.int-stat-value {
+  margin-left: auto;
+  font: 600 12px var(--font);
+  color: #c5c8cd;
+  font-variant-numeric: tabular-nums;
+}
+
+.int-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  padding-top: 4px;
+}
+
+.int-balance span {
+  font: 700 20px var(--mono);
+  color: var(--ink);
+}
+
+.int-balance i {
+  font: 600 9px var(--font);
+  font-style: normal;
+  color: var(--dim-3);
+}
+
+.int-page {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: default;
+  min-width: 0;
+}
+
+.int-page:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 5px;
+}
+
+.int-emoji {
+  width: 14px;
+  font-size: 10px;
+  color: var(--dim-3);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  font-style: normal;
+}
+
+.int-empty {
+  font: 400 11px var(--font);
+  color: var(--dim-3);
+  padding-left: 8px;
+}
+
+.int-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--dim-3);
+  cursor: default;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.int-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.int-detail-head b {
+  font: 600 11px var(--font);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.int-badge {
+  font: 500 10px var(--font);
+  padding: 2px 6px;
+  border-radius: 999px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.int-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+.int-commit {
+  font: 400 10.5px var(--font);
+  color: #c5c8cd;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.int-meta {
+  display: flex;
+  gap: 8px;
+  font: 400 10px var(--font);
+  color: var(--dim-3);
+}
+
+.int-link {
+  border: 0;
+  background: transparent;
+  font: 400 10px var(--mono);
+  color: #7c5cffd9;
+  text-align: left;
+  cursor: default;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.int-detail-text {
+  font: 400 10.5px/1.5 var(--mono);
+  color: var(--dim);
+  margin-top: 8px;
+  max-height: 88px;
+  overflow: auto;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.int-card.detail {
+  padding-top: 8px;
+}
+
+/* ── Plan usage: the pills in the header and the card behind them ────────────
+   ClaudePlanHeaderPill / ClaudePlanCardView / CodexPlanCardView on the Mac.
+   Nothing here applies until a pill is turned on in Settings. */
+
+/* Off: takes no room, so the header is exactly as it shipped. */
+.plan-pills {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  /* .header-actions spaces its items 14px apart; the Mac puts 8px between
+     the pills and the gear. */
+  margin-right: -6px;
+}
+
+.plan-pills.on {
+  display: flex;
+}
+
+/* Both pills: the Mac tightens the right side (icons 10px apart, pills 5px
+   from the gear, 8px from the edge). */
+.header-actions.both-plans {
+  gap: 10px;
+  padding-right: 8px;
+}
+
+.header-actions.both-plans .plan-pills {
+  margin-right: -5px;
+}
+
+.header-actions .plan-pill {
+  --plan: #6b7079;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--plan) 14%, transparent);
+  border-radius: 999px;
+  background: #0e0f11;
+  color: var(--dim-3);
+  font: 600 10px var(--font);
+  line-height: 12px;
+  white-space: nowrap;
+  cursor: default;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.header-actions .plan-pill:hover,
+.header-actions .plan-pill.active {
+  background: color-mix(in srgb, var(--plan) 18%, transparent);
+  border-color: color-mix(in srgb, var(--plan) 55%, transparent);
+  color: color-mix(in srgb, var(--plan) 70%, white);
+}
+
+.plan-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.plan-card {
+  position: relative;
+  z-index: 1;
+  padding-top: 10px;
+}
+
+.plan-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 36px 0 108px;
+  white-space: nowrap;
+}
+
+.plan-head > * {
+  flex: 0 0 auto;
+}
+
+.plan-title {
+  font: 600 12px var(--font);
+  color: var(--ink);
+}
+
+.plan-head > .plan-sub {
+  flex: 0 1 auto; /* the one part that gives way, with an ellipsis */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+}
+
+.plan-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 12px 0 108px;
+}
+
+.plan-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 400 11px var(--font);
+  white-space: nowrap;
+}
+
+.plan-label {
+  flex: 0 0 40px;
+  color: var(--dim-3);
+}
+
+.plan-bar {
+  flex: 0 0 50px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.plan-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.plan-pct {
+  flex: 0 0 30px;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #c5c8cd;
+}
+
+.plan-reset-icon {
+  display: inline-flex;
+  color: var(--dim-3);
+}
+
+.plan-reset {
+  font-size: 10px;
+  color: var(--dim-3);
+}
+
+.plan-none {
+  color: var(--dim-3);
+}
+
+.plan-credits {
+  font-weight: 600;
+  color: #c5c8cd;
+}
+
+/* ── GitHub pulse (GitHubPulseCardView / GitHubDetailView) ─────────────── */
+
+.gh-spark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+  cursor: default;
+  min-width: 0;
+}
+
+.gh-mini {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.gh-mini i,
+.gh-cell {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  flex: 0 0 auto;
+}
+
+.int-stats.gh-rows {
+  gap: 4px;
+  padding-top: 6px;
+}
+
+.gh-stat {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: default;
+}
+
+.gh-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gh-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: 600 12px var(--font);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: default;
+  flex: 0 0 auto;
+}
+
+.gh-head-right {
+  margin-left: auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  cursor: default;
+}
+
+.gh-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 60px; /* three 20 px rows; the rest scrolls */
+  overflow-y: auto;
+  margin-top: 4px;
+  scrollbar-width: none;
+}
+
+.gh-list::-webkit-scrollbar {
+  display: none;
+}
+
+.gh-list.fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+}
+
+.gh-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  flex: 0 0 20px;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  cursor: default;
+  min-width: 0;
+}
+
+.gh-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Ctrl+↓ / Ctrl+↑: the highlighted row (GitHubPRRowView's `selected`, white 12 %). */
+.gh-row.selected {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.gh-gap {
+  width: 5px;
+  flex: 0 0 5px;
+}
+
+.gh-ref {
+  font: 400 10.5px var(--font);
+  color: #9398a1;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.gh-title {
+  font: 400 11px var(--font);
+  color: #c5c8cd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.gh-draft {
+  font: 400 9.5px var(--font);
+  color: var(--dim-3);
+  flex: 0 0 auto;
+}
+
+.gh-word {
+  margin-left: auto;
+  padding-left: 4px;
+  font: 400 10px var(--font);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.gh-empty {
+  font: 400 10.5px var(--font);
+  color: var(--dim-3);
+  padding-top: 8px;
+}
+
+.gh-grid {
+  display: flex;
+  gap: 1.5px;
+  padding-top: 5px;
+}
+
+.gh-week {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+.gh-cell.empty {
+  background: transparent;
+}
+
+/* ── Weekly recap ───────────────────────────────────────────────────────── */
+/* WeeklyRecapCardView: text from x = 116, indigo wash, chips of 17 px values. */
+
+.recap-stack {
+  padding: 4px 16px 4px 116px;
+  gap: 4px;
+}
+
+.recap-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.recap-title {
+  font: 600 11px var(--font);
+  color: #818cf8;
+}
+
+.recap-range {
+  font: 400 10px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+}
+
+.recap-chips {
+  display: flex;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.recap-chip .v {
+  font: 700 17px var(--font);
+  color: var(--ink-2);
+}
+
+.recap-chip .l {
+  font: 400 9px var(--font);
+  color: var(--dim-2);
+}
+
+.recap-meta {
+  display: flex;
+  gap: 5px;
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recap-meta .n {
+  color: var(--ink-2);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recap-meta .sep {
+  color: var(--dim-4);
+}
+
+.recap-stack .actions {
+  margin-top: 3px;
+}
+
+.recap-share {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 8px 16px 8px 116px;
+}
+
+.recap-thumb {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 114px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.recap-share-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.recap-status {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 14px;
+  font: 400 11px var(--font);
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recap-link {
+  color: #818cf8;
+  padding: 0;
+}
+
+/* ── Wardrobe (right-click on Mochi) — WardrobeView on macOS ─────────────── */
+
+.wardrobe-stack {
+  padding: 12px 16px 12px 104px;
+  gap: 10px;
+}
+
+.wardrobe-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wardrobe-title {
+  font: 600 12px var(--font);
+  color: var(--ink);
+  flex: 0 0 auto;
+}
+
+.wardrobe-note {
+  margin-left: auto;
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wardrobe-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wardrobe-item {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  place-items: center;
+  cursor: default;
+  transition: background 0.12s ease-out, border-color 0.12s ease-out;
+}
+
+.wardrobe-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.wardrobe-item.on {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.wardrobe-item canvas {
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+
+/* ── New version (views/update.ts) — UpdateCardView on macOS ────────────────── */
+
+.update-line {
+  font-size: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The download's progress: the Mac's green, 260 px at most. */
+.update-bar {
+  width: 100%;
+  max-width: 260px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.update-bar .fill {
+  height: 100%;
+  width: 0;
+  background: #34d399;
+  transition: width 0.25s linear;
+}
+
+/* ── What's new after an update (views/whatsnew.ts) ─────────────────────────
+   Text from x = 116 like the other cards; the items in two columns, each an
+   icon in the update's blue, a title and its line. */
+
+.whatsnew-stack {
+  padding: 4px 16px 4px 116px;
+  gap: 7px;
+}
+
+.whatsnew-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.whatsnew-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.whatsnew-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.whatsnew-text {
+  min-width: 0;
+}
+
+.whatsnew-item-title {
+  font: 600 12px var(--font);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.whatsnew-item-detail {
+  font: 400 10.5px/1.3 var(--font);
+  color: var(--dim-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.whatsnew-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.whatsnew-stat {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.whatsnew-stat-icon {
+  color: #93c5fd;
+  padding-top: 4px;
+}
+
+.whatsnew-stat .v {
+  font: 700 16px var(--font);
+  color: var(--ink-2);
+}
+
+.whatsnew-stat .l {
+  font: 400 9px var(--font);
+  color: var(--dim-2);
+}
+
+.whatsnew-thanks {
+  font-size: 11.5px;
+}
+
+/* ── Compact Spotify strip (views/spotify-mini.ts) ─────────────────────────────
+   A new view beside the face in the small island. Its own classes only: the
+   .np-* card and pill, the mini grid and the clock keep their shipped look. */
+
+.sp-mini {
+  position: absolute;
+  left: 52px;
+  top: 0;
+  width: 168px;
+  height: 32px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 5px;
+  border: 1px solid rgba(29, 185, 84, 0.2);
+  border-radius: 999px;
+  background: rgba(10, 11, 13, 0.82);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-in-out;
+  user-select: none;
+  z-index: 2;
+}
+
+.sp-mini.on {
+  opacity: 1;
+}
+
+.sp-mini-btn {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(245, 246, 248, 0.82);
+  cursor: pointer;
+}
+
+.sp-mini-btn:hover {
+  color: #fff;
+  background: rgba(29, 185, 84, 0.18);
+}
+
+.sp-mini-play {
+  width: 21px;
+  height: 21px;
+  background: #1db954;
+  color: #000;
+}
+
+.sp-mini-play:hover {
+  background: #1ed760;
+  color: #000;
+}
+
+.sp-mini-time {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  font: 500 9.5px var(--font);
+  font-variant-numeric: tabular-nums;
+  color: rgba(245, 246, 248, 0.85);
+}
+
+.sp-mini-sep {
+  margin: 0 2px;
+  color: var(--dim-3);
+}
+
+.sp-mini-vol-icon {
+  flex: 0 0 12px;
+  display: flex;
+  justify-content: flex-end;
+  color: var(--dim-3);
+}
+
+.sp-mini-volume {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sp-mini-volume .np-bar {
+  flex: 0 0 28px;
+  width: 28px;
+}
+
+/* ── Spotify: the pill's controls and the now-playing card ──────────────────
+   SpotifyPill, MusicControlButton and SpotifyCardView (SpotifyViews.swift,
+   NowPlayingViews.swift): sizes and colours are the Mac's. */
+
+.np-pill .lbl {
+  transition: padding 0.2s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.np-pill.controls .lbl {
+  padding: 0 52px 0 34px;
+}
+
+.np-pill-controls {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.85);
+  transform-origin: right center;
+  transition: opacity 0.18s, transform 0.2s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.np-pill.controls .np-pill-controls {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.np-pill-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: var(--card-flat);
+  color: var(--dim-3);
+  display: grid;
+  place-items: center;
+  cursor: default;
+  transition: transform 0.2s cubic-bezier(0.3, 1.2, 0.4, 1), background 0.18s, border-color 0.18s,
+    box-shadow 0.18s, color 0.18s;
+}
+
+.np-pill-btn:hover {
+  transform: scale(1.1);
+}
+
+.np-root {
+  height: 100%;
+}
+
+.np-card {
+  padding: 10px 12px 0 108px;
+  display: flex;
+  flex-direction: column;
+}
+
+.np-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-right: 24px;
+  min-width: 0;
+}
+
+.np-art {
+  position: relative;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: default;
+}
+
+.np-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.np-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.np-art.has-art img {
+  opacity: 1;
+}
+
+.np-art.has-art svg {
+  opacity: 0;
+}
+
+.np-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.np-title-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.np-title,
+.np-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.np-title {
+  font: 600 12px var(--font);
+  color: var(--ink);
+}
+
+.np-sub {
+  font: 400 11px var(--font);
+  color: var(--dim-2);
+}
+
+.np-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 7px;
+  font: 400 9.5px var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--dim-3);
+}
+
+.np-time.elapsed {
+  min-width: 26px;
+  text-align: right;
+}
+
+.np-time.total {
+  min-width: 28px;
+  text-align: left;
+}
+
+.np-bar {
+  position: relative;
+  flex: 1 1 auto;
+  height: 10px;
+  touch-action: none;
+  cursor: default;
+}
+
+.np-track,
+.np-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+}
+
+.np-track {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.np-bar.active .np-track,
+.np-bar.active .np-fill {
+  height: 4px;
+}
+
+.np-knob {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+
+.np-bar.active .np-knob {
+  opacity: 1;
+}
+
+.np-controls {
+  display: flex;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.np-controls .grow {
+  min-width: 8px;
+}
+
+.np-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.np-icon,
+.np-play {
+  padding: 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  transition: transform 0.2s cubic-bezier(0.3, 1.2, 0.4, 1), filter 0.12s ease-out;
+}
+
+.np-icon {
+  width: 16px;
+  height: 18px;
+  background: transparent;
+}
+
+.np-icon:hover {
+  filter: brightness(1.3);
+}
+
+.np-play {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--card-flat);
+}
+
+.np-icon:active,
+.np-play:active {
+  transform: scale(0.9);
+}
+
+.np-volume {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.np-vol-icon {
+  width: 13px;
+  display: flex;
+  justify-content: flex-end;
+  color: var(--dim-3);
+}
+
+.np-volume .np-bar {
+  flex: 0 0 44px;
+  width: 44px;
+}
+
+/* ── WhatsApp (views/whatsapp.ts) — WhatsAppCardView on macOS ────────────────
+   Nothing here applies to a view that already ships: every class is the card's own. */
+
+.wa-card {
+  height: 100%;
+  box-sizing: border-box;
+  padding-top: 10px;
+}
+
+.wa-list,
+.wa-convo {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.wa-unread {
+  font: 600 10px var(--font);
+  color: #25d366;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(37, 211, 102, 0.14);
+}
+
+.wa-mode {
+  border: 0;
+  border-radius: 999px;
+  padding: 1px 5px;
+  background: rgba(37, 211, 102, 0.14);
+  color: var(--dim-2);
+  font: 600 8.5px var(--font);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.wa-mode.on {
+  background: #25d366;
+  color: #0B0C0E;
+}
+
+/* Focus mode is a quiet promise: it hushes WhatsApp's pill and reveal, and
+   never stops an agent's permission card from asking. */
+.wa-focus {
+  border: 0;
+  border-radius: 999px;
+  padding: 1px 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--dim-3);
+  font: 600 8.5px var(--font);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.wa-focus.on {
+  background: rgba(99, 102, 241, 0.85);
+  color: #fff;
+}
+
+.wa-empty {
+  font: 400 11px var(--font);
+  color: var(--dim-3);
+  padding: 8px 0 0 8px;
+}
+
+.wa-status-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.wa-settings {
+  color: var(--dim-2);
+  padding: 0;
+}
+
+.wa-rows {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 12px;
+  scrollbar-width: none;
+}
+
+.wa-row {
+  border: 0;
+  background: transparent;
+  text-align: start;
+  width: 100%;
+  gap: 6px;
+  padding: 3px 6px;
+  cursor: default;
+  flex: 0 0 auto;
+}
+
+.wa-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.wa-row.unread {
+  background: rgba(37, 211, 102, 0.08);
+}
+
+.wa-row.unread:hover {
+  background: rgba(37, 211, 102, 0.14);
+}
+
+.wa-row-name {
+  max-width: 92px;
+  flex: 0 1 auto;
+}
+
+.wa-row.unread .wa-row-name {
+  font-weight: 600;
+  color: #e8e9ec;
+}
+
+.wa-row.unread .wa-preview {
+  color: var(--dim-2);
+}
+
+.wa-spacer {
+  flex: 1 1 0;
+}
+
+.wa-count {
+  font: 700 9px var(--font);
+  color: #0b0c0e;
+  background: #25d366;
+  border-radius: 999px;
+  padding: 1px 5px;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.wa-ignore {
+  color: #f4505e;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.wa-avatar {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(37, 211, 102, 0.22);
+  color: #25d366;
+  font-family: var(--font);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wa-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 36px;
+  margin-left: -6px;
+}
+
+.wa-back {
+  width: 20px;
+  height: 20px;
+}
+
+.wa-name {
+  font: 600 11px var(--font);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.wa-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 12px 4px 0;
+  scrollbar-width: none;
+}
+
+.wa-line {
+  display: flex;
+  padding-right: 40px;
+}
+
+.wa-line.mine {
+  justify-content: flex-end;
+  padding-right: 0;
+  padding-left: 40px;
+}
+
+.wa-bubble {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  min-width: 0;
+  user-select: text;
+}
+
+.wa-bubble.mine {
+  background: rgba(37, 211, 102, 0.16);
+}
+
+.wa-sender {
+  font: 600 9px var(--font);
+  color: rgba(37, 211, 102, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-media {
+  font: 500 10px var(--font);
+  color: #9398a1;
+}
+
+.wa-text {
+  font: 400 10.5px/1.35 var(--font);
+  color: #c5c8cd;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wa-bubble.mine .wa-text {
+  color: #e8e9ec;
+}
+
+.wa-reply {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 4px 8px;
+  margin-right: 12px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  flex: 0 0 auto;
+}
+
+.wa-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: 400 11px/1.35 var(--font);
+  max-height: 44px;
+  padding: 1px 0;
+  field-sizing: content;
+}
+
+.wa-field::placeholder {
+  color: var(--dim-3);
+}
+
+.wa-send {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(37, 211, 102, 0.3);
+  display: grid;
+  place-items: center;
+  cursor: default;
+  flex: 0 0 auto;
+}
+
+.wa-send.ready {
+  background: #25d366;
+}
+
+.wa-note {
+  font: 400 9.5px var(--font);
+  min-height: 0;
+  padding: 2px 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-note.warn {
+  color: #f5b83d;
+}
+
+.wa-note.err {
+  color: #f4505e;
+}
+
+html[data-dir="rtl"] #views :is(.wa-text, .wa-field, .wa-preview) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* ── Arabic: right to left ─────────────────────────────────────────────────────
+   i18n.ts sets <html data-dir="rtl">. The text of the cards reads and aligns
+   right to left; Mochi, the pills, the header and the cards themselves keep
+   their places, and code, commands and the contribution grid stay left to
+   right. A chat message follows its own text's direction (an English answer
+   stays left to right). */
+html[data-dir="rtl"] #views :is(.stack, .int-card, .plan-card, .drop-body, .up-card) {
+  direction: rtl;
+}
+
+html[data-dir="rtl"] #views :is(.code, .gh-grid, .diff-card, .md-pre) {
+  direction: ltr;
+}
+
+html[data-dir="rtl"] #views :is(.np-title, .np-sub) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-item, .reply .md-quote, .chat-input) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+.cal-booking {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.cal-booking:hover { background: #ffffff0a; }
+.cal-booking:focus-visible { outline: 2px solid #C9956A; outline-offset: 2px; }
+
+/* Cal.com detail: the card takes the island's height and only .cal-body scrolls, between the head
+   (with the month's navigation and weekday names) and the Open action. Day rows as on the Mac: 18 px, 1 px apart. */
+.int-card.cal-card {
+  height: 100%;
+  box-sizing: border-box;
+  padding-bottom: 8px;
+}
+.cal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.cal-body::-webkit-scrollbar { display: none; }
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px 3px;
+}
+.int-actions.cal-nav,
+.cal-weekdays { padding-top: 2px; }
+.cal-weekdays span { text-align: center; opacity: .65; font-size: 10px; }
+.cal-weekdays + .cal-body { padding-top: 1px; }
+.cal-day {
+  min-height: 18px;
+  border-radius: 5px;
+}
+
+
+/* ── Mail (classic Outlook) — MailViews.swift ─────────────────────────────── */
+.mail-card {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.mail-list,
+.mail-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.mail-card.detail-open .mail-list,
+.mail-card:not(.detail-open) .mail-detail {
+  display: none;
+}
+
+.mail-head {
+  padding-right: 36px;
+}
+
+.mail-unread {
+  font: 600 10px var(--font);
+  color: #2f8cff;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(47, 140, 255, 0.14);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.mail-spacer {
+  flex: 1 1 0;
+}
+
+.mail-icon {
+  border: 0;
+  background: transparent;
+  color: #8e939c;
+  width: 18px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  flex: 0 0 auto;
+}
+
+.mail-icon:hover {
+  color: var(--ink);
+}
+
+.mail-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 400 11px var(--font);
+  color: #e8e9ec;
+}
+
+.mail-filters {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-top: 4px;
+  /* One line whatever the language: a longer set scrolls sideways, never wraps. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mail-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.mail-chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 6px;
+  background: transparent;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  font: 400 9.5px var(--font);
+  color: #6b7079;
+  cursor: default;
+}
+
+.mail-chip:hover {
+  color: #b0b5be;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mail-chip.on {
+  font-weight: 600;
+  color: #e8e9ec;
+  background: rgba(47, 140, 255, 0.22);
+}
+
+/* A search in progress, in the header: the filters keep their line. */
+.mail-spinner {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(142, 147, 156, 0.35);
+  border-top-color: #8e939c;
+  animation: mail-spin 0.8s linear infinite;
+}
+
+@keyframes mail-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mail-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 12px 6px 0;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: none;
+}
+
+.mail-row {
+  border: 0;
+  background: transparent;
+  text-align: start;
+  width: 100%;
+  cursor: default;
+  flex: 0 0 auto;
+}
+
+.mail-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mail-row.unread {
+  background: rgba(47, 140, 255, 0.08);
+}
+
+.mail-row.unread:hover {
+  background: rgba(47, 140, 255, 0.14);
+}
+
+.mail-row.unread .mail-name {
+  font-weight: 600;
+  color: #e8e9ec;
+}
+
+.mail-row.unread .mail-subject {
+  color: #8e939c;
+}
+
+.mail-name {
+  max-width: 82px;
+  flex: 0 1 auto;
+}
+
+.mail-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid #4d5159;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+
+.mail-dot.on {
+  border: 0;
+  background: #2f8cff;
+}
+
+.mail-flag {
+  font-size: 8px;
+  color: #f5a524;
+  flex: 0 0 auto;
+}
+
+.mail-empty {
+  font: 400 11px var(--font);
+  color: var(--dim-3);
+  padding: 8px 0 0 8px;
+}
+
+.mail-more {
+  color: rgba(47, 140, 255, 0.9);
+  align-self: flex-start;
+  padding: 3px 8px;
+}
+
+.mail-detail {
+  gap: 4px;
+  padding-right: 12px;
+}
+
+.mail-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 24px;
+  margin-left: -6px;
+}
+
+.mail-back {
+  width: 20px;
+  height: 20px;
+}
+
+.mail-from {
+  font: 600 11px var(--font);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.mail-detail-subject {
+  font: 500 11px var(--font);
+  color: #c5c8cd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mail-detail-text {
+  font: 400 10.5px var(--font);
+  color: #9398a1;
+  height: 28px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  user-select: text;
+  scrollbar-width: none;
+}
+
+.mail-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mail-actions .link-btn {
+  padding: 0;
+  color: #c5c8cd;
+}
+
+.mail-actions .link-btn.accent {
+  color: rgba(47, 140, 255, 0.9);
+}
+
+.mail-actions .link-btn.amber {
+  color: rgba(245, 165, 36, 0.9);
+}
+
+.mail-actions .link-btn.dim {
+  color: #8e939c;
+}
+
+.mail-dots-wrap {
+  position: relative;
+}
+
+.mail-more-menu {
+  display: none;
+  position: absolute;
+  bottom: 18px;
+  right: 0;
+  flex-direction: column;
+  background: #1d1f23;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 4px;
+  z-index: 5;
+  white-space: nowrap;
+}
+
+.mail-more-menu.on {
+  display: flex;
+}
+
+.mail-more-menu button {
+  border: 0;
+  background: transparent;
+  text-align: start;
+  font: 400 11px var(--font);
+  color: #e8e9ec;
+  padding: 4px 8px;
+  border-radius: 5px;
+  cursor: default;
+}
+
+.mail-more-menu button:hover {
+  background: rgba(47, 140, 255, 0.3);
+}
+
+/* The chat's Mail switch and a plan's card (MailAgentViews.swift). */
+.model-row {
+  gap: 6px;
+}
+
+.mail-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font: 500 10.5px var(--font);
+  color: #7b8089;
+  cursor: default;
+}
+
+.mail-toggle.on {
+  background: rgba(47, 140, 255, 0.85);
+  color: #fff;
+}
+
+.mail-plan {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(47, 140, 255, 0.08);
+  border: 1px solid rgba(47, 140, 255, 0.25);
+}
+
+.mail-plan .plan-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11.5px var(--font);
+  color: #f1f2f4;
+}
+
+.mail-plan .plan-icon {
+  font-style: normal;
+  color: #2f8cff;
+}
+
+.mail-plan .plan-line {
+  display: flex;
+  gap: 5px;
+  font: 400 10.5px var(--font);
+  color: #c5c8cd;
+}
+
+.mail-plan .plan-arrow {
+  color: #2f8cff;
+}
+
+.mail-plan .plan-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 90px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.mail-plan .plan-row {
+  display: flex;
+  gap: 6px;
+  font: 400 10px var(--font);
+  min-width: 0;
+}
+
+.mail-plan .plan-to {
+  width: 150px;
+  flex: 0 0 auto;
+  color: #c5c8cd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mail-plan .plan-row.bad .plan-to,
+.mail-plan .plan-problem {
+  color: #f4505e;
+}
+
+.mail-plan .plan-subject {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #8e939c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mail-plan .plan-file {
+  max-width: 150px;
+  color: #8e939c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mail-plan .plan-note {
+  font: 400 10px var(--font);
+  color: #f5a524;
+}
+
+.mail-plan .plan-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.mail-plan .plan-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font: 600 10.5px var(--font);
+  color: #c5c8cd;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: default;
+}
+
+.mail-plan .plan-btn.primary {
+  color: #fff;
+  background: #2f8cff;
+}
+
+.mail-plan .plan-status {
+  font: 400 10.5px var(--font);
+  color: #8e939c;
+  font-variant-numeric: tabular-nums;
+}
+
+.mail-plan .plan-status.ok {
+  color: #34d399;
+}
+
+.mail-plan .plan-status.amber {
+  color: #f5a524;
+  font-weight: 600;
+}
+
+.mail-plan .plan-bar {
+  width: 140px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.mail-plan .plan-bar i {
+  display: block;
+  height: 100%;
+}
+
+/* Scrollbars as on the Mac: a thin rounded thumb that floats on the page, no
+   arrows and no track. (Chromium ignores these once scrollbar-width or
+   scrollbar-color is set on the element, so those stay unset.) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  min-height: 36px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── KAI system monitor ───────────────────────────────────────────────────────
+   New views with their own .sys-* classes: the compact strip takes the clock's
+   place only while the System pill is shown, and the card uses the same empty
+   space the other integration cards leave for the character. */
+
+.sys-mini {
+  position: absolute;
+  left: 52px;
+  top: 0;
+  width: 176px;
+  height: 32px;
+  box-sizing: border-box;
+  display: grid;
+  /* RAM carries "8.0G/16G" — give it the room the other three do not need.
+     The strip still ends before the agents' mini grid at x=233.5. */
+  grid-template-columns: 1fr 1fr 1.5fr 0.9fr;
+  align-items: center;
+  padding: 0 5px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 999px;
+  background: rgba(10, 11, 13, 0.82);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-in-out;
+  user-select: none;
+  z-index: 2;
+}
+
+.sys-mini.on {
+  opacity: 1;
+}
+
+.sys-mini-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+}
+
+.sys-mini-label {
+  font: 600 7px var(--font);
+  letter-spacing: 0.02em;
+  color: var(--dim-3);
+  text-transform: uppercase;
+}
+
+.sys-mini-value {
+  max-width: 100%;
+  overflow: hidden;
+  font: 600 9.5px var(--font);
+  font-variant-numeric: tabular-nums;
+  color: rgba(245, 246, 248, 0.9);
+  white-space: nowrap;
+}
+
+/* The expanded view gives each card 322 × 108 px; only 202 px remain beside
+   KAI. Keep the whole readout inside that box instead of spilling under the
+   card's overflow:hidden, and give the memory value the widest column. */
+.sys-card {
+  position: relative;
+  padding: 8px 12px 0 108px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sys-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 24px;
+}
+
+.sys-head b {
+  font: 600 12px/14px var(--font);
+  color: var(--ink);
+}
+
+.sys-more {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dim-3);
+  font: 600 12px/14px var(--font);
+  cursor: pointer;
+}
+
+.sys-more:hover,
+.sys-more:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  outline: none;
+}
+
+.sys-sub {
+  font: 500 10px/12px var(--font);
+  color: var(--dim-3);
+}
+
+.sys-grid {
+  margin-top: 5px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.45fr;
+  gap: 6px;
+}
+
+.sys-cell {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sys-cell-wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sys-label {
+  font: 600 10px/12px var(--font);
+  color: var(--dim-3);
+}
+
+.sys-value {
+  font: 600 14px/17px var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.sys-cell-wide .sys-value {
+  font: 500 12px/14px var(--font);
+  color: var(--ink-2);
+}
+
+.sys-spark {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 2px;
+  height: 5px;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+.sys-card.processes .sys-grid {
+  display: none;
+}
+
+.sys-proc {
+  display: none;
+  margin-top: 5px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sys-card.processes .sys-proc {
+  display: flex;
+}
+
+.sys-proc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sys-proc-name {
+  min-width: 0;
+  font: 500 10px/13px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sys-proc-value {
+  font: 600 11px/13px var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* KAI's local converter (Lote E) — a plain tool card, no pills or character art. */
+.kai-convert-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #7b8089;
+  cursor: default;
+}
+
+.kai-convert-btn:hover,
+.kai-convert-btn:focus-visible {
+  background: rgba(56, 189, 248, 0.3);
+  color: var(--ink);
+  outline: none;
+}
+
+.convert-card {
+  padding: 12px 14px 10px;
+}
+
+.convert-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+.convert-head b {
+  font: 600 12px var(--font);
+  color: var(--ink);
+}
+
+.convert-note {
+  font: 400 9.5px var(--font);
+  color: var(--dim-2);
+  white-space: nowrap;
+}
+
+.convert-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.convert-row label {
+  flex: 0 0 72px;
+  font: 500 10px var(--font);
+  color: var(--dim-2);
+}
+
+.convert-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: 500 10.5px var(--font);
+}
+
+.convert-pick {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink);
+  font: 500 10px var(--font);
+  cursor: default;
+}
+
+.convert-pick:hover,
+.convert-pick:focus-visible {
+  background: rgba(56, 189, 248, 0.22);
+  outline: none;
+}
+
+.convert-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 10px var(--font);
+  color: var(--dim-2);
+}
+
+.convert-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 6px;
+}
+
+.convert-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 12px;
+  font: 600 10.5px var(--font);
+}
+
+.convert-run:disabled {
+  opacity: 0.45;
+}
+
+.convert-status {
+  min-height: 14px;
+  padding-top: 5px;
+  font: 400 9.5px/14px var(--font);
+  color: #f0a94a;
+  overflow-wrap: anywhere;
+}
+
+/* The Pomodoro tab: the overlay's controls, inside a card beside KAI.
+   Only .pomodoro-* rules are new; the .kai-focus-* button rules are shared. */
+.pomodoro-card {
+  padding: 12px 14px 10px 108px;
+}
+
+.pomodoro-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+.pomodoro-head b {
+  color: var(--ink);
+  font: 600 12px var(--font);
+}
+
+.pomodoro-note {
+  color: var(--dim-2);
+  font: 400 9.5px var(--font);
+  white-space: nowrap;
+}
+
+.pomodoro-body {
+  display: flex;
+  gap: 16px;
+}
+
+.pomodoro-left {
+  flex: 0 0 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pomodoro-right {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pomodoro-card .kai-focus-status {
+  font-size: 10px;
+}
+
+.pomodoro-card .kai-focus-time {
+  font: 600 36px/1.05 var(--font);
+}
+
+.view.running .pomodoro-card .kai-focus-time {
+  text-shadow: 0 0 14px rgba(165, 180, 252, 0.45);
+}
+
+.pomodoro-card .kai-focus-phase {
+  margin-bottom: 0;
+  font-size: 10.5px;
+}
+
+.pomodoro-card .kai-focus-row {
+  padding: 0 1px;
+  font-size: 10px;
+}
+
+.pomodoro-card .kai-focus-step .kai-focus-btn {
+  flex-basis: 21px;
+  min-width: 21px;
+}
+
+/* New KAI tabs — Today, editable memory and quick capture. Only their own
+   prefixes are used here; the shipped cards, pills and settings keep theirs. */
+
+/* Ctrl+/'s filter lives outside paletteBody, which is cleared on each redraw. */
+.kai-palette-input {
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: 400 11.5px var(--font);
+  outline: none;
+}
+
+.kai-palette-input::placeholder {
+  color: var(--dim-3);
+}
+
+.kai-palette-input:focus {
+  border-color: rgba(99, 102, 241, 0.55);
+}
+
+.kai-palette-row.on {
+  background: rgba(99, 102, 241, 0.22);
+  color: var(--ink);
+}
+
+.kai-palette-empty {
+  padding: 6px 7px;
+  color: var(--dim-3);
+  font: 400 11px var(--font);
+}
+
+/* Today: the day's calls, reminders, requests, focus, music and mentions. */
+.hoje-card {
+  padding: 11px 14px 10px 108px;
+}
+
+.hoje-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 7px;
+}
+
+.hoje-head b {
+  color: var(--ink);
+  font: 600 12px var(--font);
+}
+
+.hoje-date {
+  color: var(--dim-2);
+  font: 400 10px var(--font);
+}
+
+.hoje-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+
+.hoje-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.hoje-section.wide {
+  grid-column: 1 / -1;
+}
+
+.hoje-section > b {
+  color: var(--dim);
+  font: 600 9.5px var(--font);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hoje-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 14px;
+}
+
+.hoje-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink);
+  font: 400 10.5px var(--font);
+}
+
+.hoje-time {
+  flex: 0 0 auto;
+  color: var(--dim-2);
+  font-size: 9.5px;
+}
+
+.hoje-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hoje-dim {
+  color: var(--dim-2);
+  font: 400 9.5px var(--font);
+}
+
+.hoje-empty {
+  color: var(--dim-3);
+  font: 400 10px var(--font);
+}
+
+.hoje-clock {
+  color: var(--ink);
+  font: 600 22px/1.1 var(--font);
+}
+
+.hoje-focus,
+.hoje-spotify {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hoje-action,
+.hoje-toggle {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dim);
+  font: 400 9.5px var(--font);
+  cursor: default;
+}
+
+.hoje-action:hover,
+.hoje-toggle:hover,
+.hoje-toggle.on {
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--ink);
+}
+
+.hoje-toggle[disabled] {
+  opacity: 0.45;
+}
+
+/* Editable local memory: one row per note, an add field and explicit buttons. */
+.memory-card {
+  padding: 11px 14px 10px 108px;
+}
+
+.memory-head {
+  padding-bottom: 6px;
+  color: var(--ink);
+  font: 600 12px var(--font);
+}
+
+.memory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 158px;
+  overflow-y: auto;
+}
+
+.memory-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 3px 5px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.memory-row.editing {
+  background: rgba(167, 139, 250, 0.12);
+}
+
+.memory-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font: 400 10.5px var(--font);
+}
+
+.memory-empty {
+  padding: 8px 2px;
+  color: var(--dim-3);
+  font: 400 10px var(--font);
+}
+
+.memory-add {
+  display: flex;
+  gap: 5px;
+  padding-top: 7px;
+}
+
+.memory-input,
+.memory-edit-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: 400 10.5px var(--font);
+  outline: none;
+}
+
+.memory-input:focus,
+.memory-edit-input:focus {
+  border-color: rgba(167, 139, 250, 0.6);
+}
+
+.memory-save,
+.memory-edit-save,
+.memory-edit-cancel,
+.memory-edit,
+.memory-forget {
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dim);
+  font: 400 9.5px var(--font);
+  cursor: default;
+}
+
+.memory-save:hover,
+.memory-edit-save:hover,
+.memory-edit:hover {
+  background: rgba(167, 139, 250, 0.22);
+  color: var(--ink);
+}
+
+.memory-forget:hover,
+.memory-edit-cancel:hover {
+  background: rgba(248, 113, 113, 0.18);
+  color: var(--ink);
+}
+
+/* One line → a note, a reminder with an absolute due date, or the chat. */
+.capture-card {
+  padding: 11px 14px 10px 108px;
+}
+
+.capture-head {
+  padding-bottom: 7px;
+  color: var(--ink);
+  font: 600 12px var(--font);
+}
+
+.capture-kinds {
+  display: flex;
+  gap: 5px;
+  padding-bottom: 6px;
+}
+
+.capture-kind {
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dim);
+  font: 400 10px var(--font);
+  cursor: default;
+}
+
+.capture-kind.on,
+.capture-kind:hover {
+  background: rgba(99, 102, 241, 0.22);
+  color: var(--ink);
+}
+
+.capture-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: 400 11px var(--font);
+  outline: none;
+}
+
+.capture-input:focus {
+  border-color: rgba(99, 102, 241, 0.6);
+}
+
+.capture-preview {
+  padding-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim-2);
+  font: 400 10px var(--font);
+}
+
+.capture-status {
+  min-height: 13px;
+  color: var(--dim-2);
+  font: 400 9.5px var(--font);
+}
+
+.capture-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.capture-send,
+.capture-cancel {
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dim);
+  font: 400 9.5px var(--font);
+  cursor: default;
+}
+
+.capture-send {
+  background: rgba(99, 102, 241, 0.28);
+  color: var(--ink);
+}
+
+.capture-cancel:hover {
+  background: rgba(248, 113, 113, 0.16);
+}
+
+/* Every useful key in one place: the globals can be rebound here, the island
+   and palette keys are shown as they are. Only .shortcuts-* rules are new. */
+.shortcuts-card {
+  padding: 9px 14px 8px 108px;
+}
+
+.shortcuts-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 5px;
+}
+
+.shortcuts-head b {
+  color: var(--ink);
+  font: 600 12px var(--font);
+}
+
+.shortcuts-status {
+  min-height: 12px;
+  color: var(--red-text);
+  font: 400 9.5px var(--font);
+  text-align: right;
+}
+
+.shortcuts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 10px;
+  height: calc(100% - 21px);
+  min-height: 0;
+}
+
+.shortcuts-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  padding-right: 2px;
+}
+
+.shortcuts-section > b {
+  color: var(--ink-2);
+  font: 600 10.5px var(--font);
+}
+
+.shortcuts-sub {
+  padding-top: 4px;
+}
+
+.shortcuts-hint {
+  padding-bottom: 2px;
+  color: var(--dim-3);
+  font: 400 9px var(--font);
+}
+
+.shortcuts-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-width: thin;
+}
+
+.shortcuts-rows::-webkit-scrollbar {
+  width: 4px;
+}
+
+.shortcuts-rows::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+}
+
+.shortcuts-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 19px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.035);
+  font: 400 9.5px var(--font);
+}
+
+.shortcuts-row.off {
+  opacity: 0.5;
+}
+
+.shortcuts-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dim-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortcuts-key {
+  flex: 0 0 auto;
+  min-width: 62px;
+  padding: 2px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink-2);
+  font: 600 9px var(--mono);
+  cursor: default;
+}
+
+.shortcuts-key.fixed {
+  display: grid;
+  min-height: 17px;
+  place-items: center;
+}
+
+.shortcuts-key.recording {
+  border-color: rgba(99, 102, 241, 0.7);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.shortcuts-switch {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  accent-color: var(--indigo);
+  cursor: default;
+}
+
+.shortcuts-restore {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dim-3);
+  font: 400 8.5px var(--font);
+  cursor: default;
+}
+
+.shortcuts-restore:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--ink);
+}
+
+.shortcuts-restore:disabled {
+  opacity: 0.35;
+}
+
+.shortcuts-off {
+  color: var(--dim-4);
+  font: 600 8px var(--font);
+}
+
+.shortcuts-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 5px;
+}
+
+.shortcuts-footer button {
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim-2);
+  font: 400 9px var(--font);
+  cursor: default;
+}
+
+.shortcuts-footer button:hover {
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--ink);
+}
+
+/* The walkthrough sits above the palette and the focus timer, at the bottom so
+   the screen it describes stays visible. It owns no timer and polls nothing. */
+.kai-tutorial {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  z-index: 23;
+  display: none;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 13px;
+  background: #141518;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+
+.kai-tutorial.on {
+  display: flex;
+}
+
+.kai-tutorial-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 11.5px var(--font);
+  color: var(--ink);
+}
+
+.kai-tutorial-count {
+  margin-left: auto;
+  color: var(--dim-3);
+  font: 400 10px var(--font);
+}
+
+.kai-tutorial-close {
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--dim);
+  font: 400 13px var(--font);
+  line-height: 15px;
+  cursor: default;
+}
+
+.kai-tutorial-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kai-tutorial-title {
+  color: var(--ink);
+  font: 600 12px var(--font);
+}
+
+.kai-tutorial-text {
+  color: var(--dim-2);
+  font: 400 10.5px/1.35 var(--font);
+}
+
+.kai-tutorial-foot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.kai-tutorial-foot button {
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--dim);
+  font: 500 10px var(--font);
+  cursor: default;
+}
+
+.kai-tutorial-foot button:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.22);
+  color: var(--ink);
+}
+
+.kai-tutorial-next {
+  margin-left: auto;
+  border-color: rgba(99, 102, 241, 0.5);
+  background: rgba(99, 102, 241, 0.26);
+  color: var(--ink);
+}
+
+.kai-tutorial-back:disabled {
+  opacity: 0.35;
+}
+
+.kai-tutorial-hl {
+  border-radius: 12px;
+  outline: 2px solid rgba(99, 102, 241, 0.75);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.12);
+}
+
+/* ── Cyber Aurora ─────────────────────────────────────────────────────────────
+   A visual layer, not a second state machine. The presets only change tokens;
+   --neon-accent is set on <html> by core/theme.ts from settings.json. Every
+   moving rule below requires both `.island-open` and `.view.on`, so a folded
+   island and an inactive view cost no repaints. Reduced motion wins. */
+
+:root {
+  --neon-accent: #22d3ee;
+  --neon-2: #f472b6;
+  --neon-3: #a78bfa;
+  --neon-line: rgba(34, 211, 238, 0.42);
+  --neon-glow: rgba(34, 211, 238, 0.22);
+  --neon-bg: #080f16;
+}
+
+:root[data-theme="sunset"] {
+  --neon-2: #fbbf24;
+  --neon-3: #fb7185;
+  --neon-line: rgba(251, 146, 60, 0.45);
+  --neon-glow: rgba(251, 146, 60, 0.22);
+  --neon-bg: #160c10;
+}
+
+:root[data-theme="matrix"] {
+  --neon-2: #34d399;
+  --neon-3: #22d3ee;
+  --neon-line: rgba(163, 230, 53, 0.42);
+  --neon-glow: rgba(163, 230, 53, 0.2);
+  --neon-bg: #0a1208;
+}
+
+:root[data-theme="rainbow"] {
+  --neon-2: #f472b6;
+  --neon-3: #a3e635;
+  --neon-line: rgba(192, 132, 252, 0.46);
+  --neon-glow: rgba(192, 132, 252, 0.22);
+  --neon-bg: #0d0a18;
+}
+
+html[data-theme] #island {
+  background: var(--neon-bg);
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 0 0 1px var(--neon-line), 0 16px 44px rgba(0, 0, 0, 0.68),
+    0 0 28px var(--neon-glow);
+}
+
+html[data-theme] #island .card {
+  border-color: var(--neon-line);
+}
+
+html[data-theme] #island .tabs .tab.on {
+  color: var(--neon-accent);
+  text-shadow: 0 0 9px var(--neon-glow);
+}
+
+html[data-theme] #island .header-actions button.on {
+  color: var(--neon-accent);
+}
+
+@keyframes kai-aurora-drift {
+  from { transform: translate3d(-6px, 0, 0) scale(1); opacity: 0.75; }
+  to { transform: translate3d(6px, 0, 0) scale(1.12); opacity: 1; }
+}
+
+@keyframes kai-neon-breathe {
+  0%, 100% { text-shadow: 0 0 4px var(--neon-glow); }
+  50% { text-shadow: 0 0 12px var(--neon-accent); }
+}
+
+@keyframes kai-neon-orbit {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+#island.island-open #views .view.on .card.wash::after {
+  animation: kai-aurora-drift 7s ease-in-out infinite alternate;
+}
+
+#island.island-open #views .view.on .orbit-head b,
+#island.island-open #views .view.on .theme-head b {
+  animation: kai-neon-breathe 3.2s ease-in-out infinite;
+}
+
+#island.island-open #views .view.on .theme-card.on {
+  animation: kai-neon-orbit 2.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #island.island-open #views .view.on *,
+  #island.island-open #views .view.on .card.wash::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Mission Control's recent commands: appended after the shipped list. */
+.kai-palette-section {
+  padding: 4px 7px 1px;
+  color: var(--neon-accent);
+  font: 600 9px var(--font);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.kai-palette-row.recent {
+  border-left: 2px solid var(--neon-line);
+  padding-left: 5px;
+}
+
+.kai-palette-row.recent .kai-palette-key {
+  color: var(--neon-accent);
+}
+
+/* Orbit: sessions circling KAI. The Canvas draws the moving ring; CSS only
+   frames it, so this view adds no animation of its own. */
+.orbit-card {
+  padding: 10px 12px 8px 108px;
+}
+
+.orbit-head,
+.theme-head,
+.memory-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.orbit-head b,
+.theme-head b,
+.orbit-count,
+.theme-status {
+  font: 600 11.5px var(--font);
+  color: var(--ink);
+}
+
+.orbit-count,
+.theme-status {
+  color: var(--neon-accent);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.orbit-stage {
+  position: relative;
+  height: 214px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.orbit-canvas,
+.memory-graph-canvas {
+  display: block;
+}
+
+.orbit-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--dim-3);
+  font: 400 11px var(--font);
+  pointer-events: none;
+}
+
+/* Theme Studio: four local presets. The swatches are CSS, not downloads. */
+.theme-studio .card,
+.orbit-card,
+.memory-card {
+  overflow: hidden;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 10px 0 8px;
+}
+
+.theme-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--dim);
+  font: 500 10.5px var(--font);
+  text-align: left;
+  cursor: default;
+}
+
+.theme-card.on {
+  border-color: var(--neon-accent);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 12px var(--neon-glow);
+}
+
+.theme-swatch {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 3px;
+}
+
+.theme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 6px var(--dot);
+}
+
+.theme-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font: 400 10.5px var(--font);
+}
+
+.theme-accent {
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--neon-line);
+  border-radius: 6px;
+  background: transparent;
+}
+
+.theme-reset,
+.theme-link {
+  margin-left: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--dim);
+  font: 400 10.5px var(--font);
+  cursor: default;
+}
+
+.theme-reset {
+  margin-left: 0;
+  padding: 3px 7px;
+}
+
+.theme-reset:hover,
+.theme-link:hover {
+  color: var(--ink);
+  border-color: var(--neon-line);
+}
+
+.theme-link {
+  padding: 1px 6px;
+}
+
+/* Local memory's constellation: the list stays exactly as it shipped; these
+   are the extra controls and the Canvas beside them. */
+.memory-modes {
+  display: flex;
+  gap: 4px;
+}
+
+.memory-mode {
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim-3);
+  font: 500 10px var(--font);
+  cursor: default;
+}
+
+.memory-mode.on {
+  border-color: var(--neon-line);
+  color: var(--neon-accent);
+}
+
+.memory-graph {
+  position: relative;
+  height: 156px;
+}
+
+.memory-graph-info {
+  padding: 2px 4px;
+  color: var(--dim-2);
+  font: 400 10px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.memory-graph-canvas {
+  cursor: default;
+}
+
+/* ── Steam / Epic price watch ────────────────────────────────────────────────
+   A new view and one overview banner. Every rule is scoped to the open island
+   and the active view, and nothing here animates: an idle price watch costs no
+   repaints, while Rust's task sleeps between the intervals shown in the view. */
+
+#island.island-open #views .view.games.on .games-card {
+  padding: 8px 12px 6px 108px;
+  overflow: hidden;
+}
+
+#island.island-open #views .view.games.on .games-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#island.island-open #views .view.games.on .games-head b {
+  font: 600 11.5px var(--font);
+  color: var(--ink);
+}
+
+#island.island-open #views .view.games.on .games-status {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--neon-accent);
+  font: 400 10px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#island.island-open #views .view.games.on .games-check,
+#island.island-open #views .view.games.on .games-search,
+#island.island-open #views .view.games.on .games-add-link {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 1px solid var(--neon-line);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: 500 10px var(--font);
+  cursor: default;
+}
+
+#island.island-open #views .view.games.on .games-check:disabled {
+  opacity: 0.4;
+}
+
+#island.island-open #views .view.games.on .games-find {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+#island.island-open #views .view.games.on .games-store,
+#island.island-open #views .view.games.on .games-query,
+#island.island-open #views .view.games.on .games-link,
+#island.island-open #views .view.games.on .games-interval,
+#island.island-open #views .view.games.on .games-country {
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink);
+  font: 400 10.5px var(--font);
+}
+
+#island.island-open #views .view.games.on .games-store {
+  flex: 0 0 76px;
+}
+
+#island.island-open #views .view.games.on .games-query,
+#island.island-open #views .view.games.on .games-link {
+  flex: 1 1 auto;
+}
+
+#island.island-open #views .view.games.on .games-results,
+#island.island-open #views .view.games.on .games-list {
+  margin-top: 5px;
+  overflow: auto;
+}
+
+#island.island-open #views .view.games.on .games-results {
+  max-height: 58px;
+}
+
+#island.island-open #views .view.games.on .games-list {
+  max-height: 112px;
+}
+
+#island.island-open #views .view.games.on .games-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 76px 116px 28px 20px;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font: 400 10.5px var(--font);
+}
+
+#island.island-open #views .view.games.on .games-row.result {
+  grid-template-columns: 40px 1fr 76px 46px;
+}
+
+#island.island-open #views .view.games.on .games-row.has-error {
+  color: var(--dim-2);
+}
+
+#island.island-open #views .view.games.on .games-store {
+  padding: 1px 4px;
+  border: 1px solid var(--neon-line);
+  border-radius: 5px;
+  color: var(--neon-accent);
+  font-size: 9px;
+  text-align: center;
+}
+
+#island.island-open #views .view.games.on .games-name,
+#island.island-open #views .view.games.on .games-when {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#island.island-open #views .view.games.on .games-price {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+#island.island-open #views .view.games.on .games-when {
+  color: var(--dim-3);
+  font-size: 9px;
+}
+
+#island.island-open #views .view.games.on .games-row-add,
+#island.island-open #views .view.games.on .games-row-open,
+#island.island-open #views .view.games.on .games-row-remove {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 500 10px var(--font);
+  cursor: default;
+}
+
+#island.island-open #views .view.games.on .games-row-remove {
+  color: var(--dim-3);
+  font-size: 13px;
+}
+
+#island.island-open #views .view.games.on .games-empty,
+#island.island-open #views .view.games.on .games-note {
+  color: var(--dim-3);
+  font: 400 9.5px var(--font);
+}
+
+#island.island-open #views .view.games.on .games-empty {
+  padding: 14px 0;
+}
+
+#island.island-open #views .view.games.on .games-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+#island.island-open #views .view.games.on .games-toggle {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  font: 600 10px var(--font);
+  cursor: default;
+}
+
+#island.island-open #views .view.games.on .games-toggle.on {
+  border-color: var(--neon-line);
+  background: rgba(34, 211, 238, 0.16);
+  color: var(--neon-accent);
+}
+
+#island.island-open #views .view.games.on .games-interval {
+  width: 50px;
+}
+
+#island.island-open #views .view.games.on .games-country {
+  width: 44px;
+  margin-left: auto;
+  text-transform: uppercase;
+}
+
+#island.island-open #views .view.games.on .games-unit {
+  color: var(--dim-3);
+  font: 400 10px var(--font);
+}
+
+#island.island-open #views .view.overview.on .price-watch-alert {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: 344px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--neon-line);
+  border-radius: 10px;
+  background: rgba(8, 18, 28, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+  font: 500 10.5px var(--font);
+}
+
+#island.island-open #views .view.overview.on .price-watch-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--dim);
+  font-weight: 400;
+}
+
+#island.island-open #views .view.overview.on .price-watch-close {
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: var(--dim-3);
+  font-size: 13px;
+  cursor: default;
+}
