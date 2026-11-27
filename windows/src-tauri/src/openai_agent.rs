@@ -122,10 +122,11 @@ pub async fn send(
             let name = call["function"]["name"].as_str().unwrap_or("");
             let args = arguments(call);
             // Web search is the one tool that reaches a third party, so it is
-            // only callable while its switch is on, and it asks on every use.
+            // only callable while its switch is on. Turning the switch on is
+            // the permission; there is no card on each call.
             let result = if web && name == "web_search" {
                 let query = args["query"].as_str().unwrap_or("");
-                json!(web_search::run(app, query).await.unwrap_or_else(|e| e))
+                json!(web_search::run(query).await.unwrap_or_else(|e| e))
             } else {
                 voice::run_tool(app, name, &args).0
             };

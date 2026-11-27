@@ -1129,3 +1129,55 @@ nenhum processo `coucou` aberto.
 - **Publicação:** nenhuma tag, release ou atualização de instalador público foi
   criada para esta melhoria. Publicar exige confirmação explícita; até lá a
   mudança fica apenas no código/README locais.
+
+## Busca web sem cartão por consulta (2026-11-27)
+
+- **Pedido:** com a busca ligada, o usuário relatou que o KAI ficou pedindo
+  permissão para cada coisa que ia fazer e pediu para remover as permissões.
+  Questionado sobre o alcance, escolheu **Só a busca web**: os cartões de
+  Claude Code/Codex, comandos, arquivos e respostas sugeridas continuam como
+  estavam. Nenhuma outra permissão foi removida.
+- **Decisão:** `settings.webSearchEnabled` passa a ser a autorização única. Ligar
+  o interruptor entrega a ferramenta `web_search` ao modelo, que pode chamá-la
+  quantas vezes precisar sem novo `agent-ask`. Desligado, continua sem ferramenta
+  e sem nenhuma requisição aos hosts de busca. A opção não virou “sempre ligada”:
+  o default continua `false`.
+- **Código:** `web_search::run()` perdeu o parâmetro `AppHandle` e a chamada a
+  `voice::confirm_action`; `openai_agent.rs` agora chama `web_search::run(query)`.
+  A descrição da ferramenta e o prompt de `chat::system_prompt(true)` dizem que
+  o usuário já habilitou a busca e que o modelo não deve pedir permissão. Hosts,
+  limites de consulta/resultado/body e timeout não mudaram.
+- **Textos:** a dica do interruptor foi reescrita para deixar claro que ligar é
+  a autorização e que não há pergunta por busca — nos 13 idiomas além do inglês.
+  As duas chaves do cartão (`Allow web search?` e
+  `Search the web for {query}? DuckDuckGo (or Bing) will receive the query.`)
+  saíram de `extra.json` porque não são mais usadas. `whats-new.json` e a ordem
+  de `PALETTE_COMMANDS` continuam intactos; o teste de i18n segue cobrindo 14
+  códigos.
+- **README:** os bullets de conversa e privacidade e o item 6 das melhorias
+  agora descrevem a autorização única, sem cartão por consulta. A captura da
+  galeria foi refeita com o texto novo: `windows/screenshots/web-search.png`
+  (1116×759, SHA-256
+  `3CC6869D7893310A805C21A871B93B2B1DD40F3CE11E4252FAC518854A31B907`).
+- **Validação:** `python scripts/test-whats-new.py windows` aprovou 0.5.10 em 14
+  idiomas; `npx.cmd tsc --noEmit` exit 0; `npm.cmd test` 690/690;
+  `cargo test --workspace --locked -- --test-threads=1` 717 + 35, 0 falhas e 6
+  ignorados; `git diff --check` limpo. Nenhum teste novo foi necessário: os
+  existentes de gating, prompt e parse continuam válidos e a checagem de i18n
+  não encontra chaves órfãs.
+- **Pacote local:** `npm.cmd run pack` exit 0, com
+  `KAI-Windows-0.5.10-setup.exe` (10 083 630 bytes, SHA-256
+  `4EB39C1C6F54A7657057977610BC1A74DCECEBAE6ED5CAC918DA24D3CBFBC48B`) e
+  `KAI-Windows-0.5.10.msi` (13 959 168 bytes, SHA-256
+  `8B326B90C8C31002786742834BA5D8E0F7A2B0C42C64773C947A47FD947BC0E3`),
+  `ProductVersion = 0.5.10`. São builds locais; a release pública 0.5.10 não
+  foi alterada.
+- **Smoke (UI Automation):** instalador local `/S` exit 0, log
+  `--- KAI 0.5.10 started ---`, `Ajustes → Chat` mostrou a dica nova sem cartão
+  por busca, e `webSearchEnabled = true` do usuário foi preservado através da
+  reinstalação. 0 linhas de erro no log; o mesmo script terminou
+  `WEB SEARCH SETTINGS SMOKE OK`, exit 0, restaurou `settings.json` byte a byte
+  (SHA-256 `F6033D6F5863B8E454D99AC39A89EC40F0893B78FF90E71C28CE991A9CE1D207`)
+  e não deixou processo `coucou` aberto.
+- **Publicação:** sem tag ou release. O commit desta mudança segue o mesmo fluxo
+  do anterior: push em `main` depois da validação, sem novo instalador público.

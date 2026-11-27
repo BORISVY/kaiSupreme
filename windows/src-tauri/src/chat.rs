@@ -299,7 +299,7 @@ fn system_prompt_for(first_name: Option<&str>, web_search: bool) -> String {
         None => "You are KAI, a personal AI assistant living at the top of the user's screen.".to_string(),
     };
     let abilities = if web_search {
-        "You have web search access through the web_search tool: use it for current facts, prices, quotes, news and anything you are unsure about. Each call asks the user for approval on the island; if they deny it, say so and answer with what you know."
+        "You have web search access through the web_search tool: use it for current facts, prices, quotes, news and anything you are unsure about. The user enabled it in Settings, so you can search whenever it helps; do not ask for permission first."
     } else {
         "You can help with absolutely anything — research, coding, recommendations, tasks, questions. You have no web access: say so when something needs current information."
     };
@@ -541,7 +541,7 @@ mod tests {
         assert!(p.starts_with("You are KAI, Louis's personal AI assistant living at the top of their screen."));
         assert!(p.contains("web search access"));
         assert!(p.contains("web_search tool"));
-        assert!(p.contains("approval on the island"));
+        assert!(p.contains("do not ask for permission first"));
         assert!(p.contains("light Markdown"));
         let p = system_prompt_for(None, false);
         assert!(p.starts_with("You are KAI, a personal AI assistant living at the top of the user's screen."));

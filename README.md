@@ -82,9 +82,9 @@ pendente nunca é perdida ao recolher. O botão de paleta no cabeçalho abre os
   LM Studio ou endpoint compatível/OpenAI), com histórico reabertável.
 - **Busca web opcional no chat** para modelos compatíveis com OpenAI (inclui
   NVIDIA NIM, Ollama, LM Studio e endpoints custom). O interruptor fica em
-  **Ajustes → Chat → Busca na web no chat** e começa **desligado**; antes de
-  cada consulta, a ilha mostra um cartão com **Permitir/Negar**. A consulta vai
-  só ao DuckDuckGo (ou ao Bing se o DuckDuckGo não tiver resposta, como em
+  **Ajustes → Chat → Busca na web no chat** e começa **desligado**: ligá-lo é a
+  autorização, e as buscas seguintes acontecem sem perguntar de novo. A consulta
+  vai só ao DuckDuckGo (ou ao Bing se o DuckDuckGo não tiver resposta, como em
   cotações), sem conta, chave ou token — a chave do provedor de IA nunca é
   enviada ao serviço de busca.
 - **Memória local** editável (`kai-memory.json`, até 50 notas de uma linha) com
@@ -226,9 +226,10 @@ sinalizar `Trojan:Win32/Wacatac.H!ml`, atualize as definições com
   Windows, Keychain da Apple ou Secret Service do Linux.
 - Nenhuma chamada de rede a serviços que você não configurou, exceto a checagem
   anônima de updates no GitHub, as consultas de preço nas lojas que você ativar
-  e — **somente com o interruptor ligado e a confirmação de cada busca** —
-  DuckDuckGo/Bing. Com o interruptor desligado, nenhuma consulta sai do computador
-  por esse caminho e a ferramenta nem chega a ser oferecida ao modelo.
+  e — **somente com o interruptor ligado** — DuckDuckGo/Bing. Ligar o interruptor
+  é a autorização; não há cartão por busca. Com ele desligado, nenhuma consulta
+  sai do computador por esse caminho e a ferramenta nem chega a ser oferecida
+  ao modelo.
 - Microfone e voz ("OK KAI") só com permissão explícita; pedidos de permissão
   nunca são silenciados por foco, reunião ou WhatsApp.
 - Mensagens de WhatsApp/Telegram ficam em memória e são esquecidas ao sair.
@@ -276,9 +277,9 @@ pelo instalador. Veja [Melhorias deste fork](#melhorias-deste-fork) e
    botão passou a nomear o tema ativo (por exemplo, `Alterar tema · Azul oceano`).
 6. **Busca web no Nemotron e em compatíveis** — o mesmo chat que antes dizia
    "sem internet" agora pode usar a ferramenta `web_search` quando o interruptor
-   **Ajustes → Chat → Busca na web no chat** está ligado. O prompt passa a pedir
-   a ferramenta para fatos atuais; cada chamada mostra o cartão
-   **Permitir/Negar** na ilha antes de qualquer requisição. Consulta limitada a
+   **Ajustes → Chat → Busca na web no chat** está ligado. Ligá-lo autoriza as
+   buscas: o modelo não recebe um cartão **Permitir/Negar** a cada consulta. O
+   prompt passa a pedir a ferramenta para fatos atuais. Consulta limitada a
    DuckDuckGo (com fallback de Bing para cotações), sem chave e sem nova
    dependência. A opção começou desligada e não cria tag/release por si só.
 7. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **717**

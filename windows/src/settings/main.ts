@@ -670,7 +670,7 @@ const CHAT_STRINGS = {
   noModels: (name: string) => t("No models yet. Download one in {name} first.", { name }),
   models: (n: number) => tn("{count} model", "{count} models", n),
   get webTitle() { return t("Web search in chat"); },
-  get webHint() { return t("When on, OpenAI-compatible models can look things up on the web. Each search asks for your approval on the island; the query goes only to DuckDuckGo, or to Bing if DuckDuckGo has no answer. Nothing is sent while this is off."); },
+  get webHint() { return t("When on, OpenAI-compatible models can look things up on the web without asking again. Turning this on is your approval; the query goes only to DuckDuckGo, or to Bing if DuckDuckGo has no answer. Nothing is sent while this is off."); },
 };
 
 /**

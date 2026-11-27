@@ -3,17 +3,17 @@
 //
 // No arbitrary URL comes from the model. Two fixed hosts, no account and no
 // key: DuckDuckGo's instant answers first, Bing's public RSS when DuckDuckGo
-// has nothing (a stock quote, for instance). Every search puts a card on the
-// island and waits for Allow — never a silent request, never a hidden timer.
+// has nothing (a stock quote, for instance). Turning the switch on in Settings
+// is the permission; after that a model tool call is the only trigger. No card
+// per query, no hidden timer, and nothing at all while the switch is off.
 
 use std::time::Duration;
 
 use reqwest::Url;
 use serde_json::{json, Value};
-use tauri::AppHandle;
 
-use crate::i18n::{t, tf};
-use crate::{net, voice};
+use crate::i18n::tf;
+use crate::net;
 
 const DUCKDUCKGO: &str = "https://api.duckduckgo.com/";
 const BING: &str = "https://www.bing.com/search";
@@ -31,7 +31,7 @@ pub fn tool() -> Value {
         "type": "function",
         "function": {
             "name": "web_search",
-            "description": "Look up current information on the web: prices, quotes, news, weather, facts you are unsure about. The user is asked to allow each search before it runs. Returns short results with their source links.",
+            "description": "Look up current information on the web: prices, quotes, news, weather, facts you are unsure about. The user enabled web search in Settings, so no confirmation is needed. Returns short results with their source links.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -55,20 +55,12 @@ pub fn clean_query(raw: &str) -> String {
     single.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// One search, behind the island's Allow/Deny card. The returned text is for
+/// One search after the user switched web search on. The returned text is for
 /// the model, not a user-facing message: the chat answers in the user's tongue.
-pub async fn run(app: &AppHandle, raw: &str) -> Result<String, String> {
+pub async fn run(raw: &str) -> Result<String, String> {
     let query = clean_query(raw);
     if query.is_empty() {
         return Err("Ask what to search for first.".into());
-    }
-    let title = t("Allow web search?");
-    let detail = tf(
-        "Search the web for {query}? DuckDuckGo (or Bing) will receive the query.",
-        &[("query", &query)],
-    );
-    if !voice::confirm_action(app, &title, &detail) {
-        return Err("The web search was not allowed.".into());
     }
 
     let mut ddg = Url::parse(DUCKDUCKGO).map_err(|e| e.to_string())?;
