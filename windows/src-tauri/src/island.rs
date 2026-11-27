@@ -72,6 +72,9 @@ pub struct PollGate {
     active: Mutex<bool>,
     cv: Condvar,
     pub collapsed: AtomicBool,
+    /// Session-only full-screen desktop: the window fills the monitor's work
+    /// area instead of sitting at the top. Never read from settings.json.
+    pub fullscreen: AtomicBool,
     /// The window's logical size while collapsed: the closed island the page
     /// draws, or the wake strip.
     pub collapsed_size: Mutex<(f64, f64)>,
@@ -86,6 +89,7 @@ impl PollGate {
             active: Mutex::new(false),
             cv: Condvar::new(),
             collapsed: AtomicBool::new(true),
+            fullscreen: AtomicBool::new(false),
             collapsed_size: Mutex::new((STRIP_W, STRIP_H)),
             rect: Mutex::new(IslandRect::default()),
             ignoring: AtomicBool::new(false),
@@ -461,6 +465,45 @@ pub fn apply_geometry(app: &AppHandle, pref: &str, collapsed: Option<(f64, f64)>
             crate::log::line(format!(
                 "window size mismatch: wanted {pw}x{ph}, got {}x{} (scale {scale}, monitor {}x{})",
                 got.width, got.height, ms.width, ms.height
+            ));
+            let _ = win.set_size(PhysicalSize::new(pw, ph));
+            let _ = win.set_position(PhysicalPosition::new(x, y));
+        }
+    }
+}
+
+/// Full-screen desktop mode: the window fills the chosen display's work area,
+/// so the taskbar stays clickable and no other app is covered by a transparent
+/// panel. The page draws its dashboard inside this one window. Session-only —
+/// nothing here is written to settings.json.
+pub fn apply_fullscreen(app: &AppHandle, pref: &str) {
+    let Some(win) = window(app) else { return };
+    let Some(m) = target_monitor(app, pref) else { return };
+
+    let area = m.work_area();
+    let pw = area.size.width.max(1);
+    let ph = area.size.height.max(1);
+    let x = area.position.x;
+    let y = area.position.y;
+
+    // Same Linux resize quirk as apply_geometry: tao re-applies `resizable:
+    // false` after the first configure, so ask again just before resizing.
+    #[cfg(target_os = "linux")]
+    let _ = win.set_resizable(true);
+    let _ = win.set_size(PhysicalSize::new(pw, ph));
+    let _ = win.set_position(PhysicalPosition::new(x, y));
+    let (lx, ly) = logical_origin(&m);
+    platform::pin_to_monitor(&win, lx, ly);
+    // Moving across displays can rescale the window: re-assert the physical size.
+    let _ = win.set_size(PhysicalSize::new(pw, ph));
+    let _ = win.set_position(PhysicalPosition::new(x, y));
+    let _ = win.set_always_on_top(true);
+
+    if let Ok(got) = win.inner_size() {
+        if got.width != pw || got.height != ph {
+            crate::log::line(format!(
+                "fullscreen size mismatch: wanted {pw}x{ph}, got {}x{}",
+                got.width, got.height
             ));
             let _ = win.set_size(PhysicalSize::new(pw, ph));
             let _ = win.set_position(PhysicalPosition::new(x, y));

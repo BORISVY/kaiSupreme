@@ -101,4 +101,7 @@ export const ICONS = {
   chevronDown: "M5.5 9 12 15.5 18.5 9",
   // gamepad (stroked): the Steam / Epic price tab, appended like the others
   gamepad: "M7.5 8.5h9a4.5 4.5 0 0 1 4.4 3.6l1 5a2 2 0 0 1-3.6 1.6l-1.4-1.8H7.1l-1.4 1.8a2 2 0 0 1-3.6-1.6l1-5A4.5 4.5 0 0 1 7.5 8.5zM7.2 11.6v3M5.7 13.1h3M15.8 12.2h.01M17.8 14h.01",
+  // Full-screen toggle (stroked): expand / collapse the four corners.
+  expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  collapse: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
 } as const;

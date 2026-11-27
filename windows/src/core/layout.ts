@@ -36,7 +36,8 @@ export type IslandViewName =
   | "shortcuts"
   | "orbit"
   | "theme"
-  | "games";
+  | "games"
+  | "desktop";
 
 export type BotStateName =
   | "idle"
@@ -134,6 +135,9 @@ export const VIEW_LAYOUTS: Record<IslandViewName, ViewLayout> = {
   // Steam / Epic prices: search, a link field, the watch list and a check button.
   // A new view only; the shipped geometry above is untouched.
   games: { height: 300, botX: 62, botY: null, botDiameter: 46, agentMode: "none" },
+  // Session-only full-screen dashboard. The window itself is resized by Rust;
+  // this height is only the fallback before the first frame settles.
+  desktop: { height: 320, botX: 133, botY: 165, botDiameter: 72, agentMode: "none" },
 };
 
 // The upload views above are only the fallback geometry. Once a file is actually
@@ -152,7 +156,15 @@ export function islandSize(
   mode: IslandMode,
   view: IslandViewName,
   chatCount = 0,
+  fullscreen = false,
 ): { w: number; h: number } {
+  // In full screen the Tauri window already covers the monitor's work area;
+  // the island simply follows it instead of using one of the card sizes.
+  if (fullscreen) {
+    const w = typeof window !== "undefined" && window.innerWidth > 0 ? window.innerWidth : PANEL_W;
+    const h = typeof window !== "undefined" && window.innerHeight > 0 ? window.innerHeight : PANEL_H;
+    return { w, h };
+  }
   switch (mode) {
     case "hidden":
       // No notch to hide inside on a PC: the island retracts to zero height and
@@ -187,6 +199,11 @@ export function botPosition(
     case "compact":
       return { cx: 40, cy: 16, diameter: 20, opacity: 1 };
     case "expanded": {
+      // The desktop dashboard keeps KAI in its hero tile, not in the middle of
+      // the whole monitor.
+      if (view === "desktop") {
+        return { cx: VIEW_LAYOUTS.desktop.botX, cy: VIEW_LAYOUTS.desktop.botY ?? 120, diameter: VIEW_LAYOUTS.desktop.botDiameter, opacity: 1 };
+      }
       const layout = VIEW_LAYOUTS[view];
       if (view === "uploading") {
         return {

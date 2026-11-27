@@ -63,7 +63,9 @@ test("local memory and the digest are read on demand, never polled", () => {
 });
 
 test("the existing island geometry is untouched; new tabs only add rows", () => {
-  assert.equal(Object.keys(VIEW_LAYOUTS).length, 32);
+  // `desktop` is the session-only full-screen dashboard; the 32 shipped cards
+  // keep their geometry, and this count only grows with genuinely new views.
+  assert.equal(Object.keys(VIEW_LAYOUTS).length, 33);
   assert.deepEqual(VIEW_LAYOUTS.pomodoro, {
     height: 232, botX: 62, botY: null, botDiameter: 46, agentMode: "none",
   });

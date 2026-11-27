@@ -118,6 +118,9 @@ async function main() {
   await onEvent<null>("screen-changed", async () => {
     await checkZoom();
     void Bridge.reposition();
+    // Rust has just re-sized the window for the new display; the desktop view
+    // has to measure the new viewport again.
+    if (State.fullscreen) island.animateGeometryForScreen();
     island.ensureRunning();
   });
 

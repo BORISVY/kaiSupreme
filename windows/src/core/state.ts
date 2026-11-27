@@ -265,6 +265,8 @@ export const DIFF_TTL_MS = 3_600_000;
 class AppState {
   mode: IslandMode = "hidden";
   view: IslandViewName = "overview";
+  /** Session-only full-screen desktop. Never written to settings.json. */
+  fullscreen = false;
 
   tasks: AgentTask[] = [];
   focusId: string | null = null;

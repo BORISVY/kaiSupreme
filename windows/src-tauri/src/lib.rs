@@ -177,9 +177,13 @@ fn save_settings(app: AppHandle, shared: State<Shared>, settings: Settings) {
         }
     }
     if screen_changed {
-        let collapsed = shared.gate.collapsed.load(Ordering::Relaxed);
-        let size = *shared.gate.collapsed_size.lock().unwrap();
-        island::apply_geometry(&app, &settings.screen, collapsed.then_some(size));
+        if shared.gate.fullscreen.load(Ordering::Relaxed) {
+            island::apply_fullscreen(&app, &settings.screen);
+        } else {
+            let collapsed = shared.gate.collapsed.load(Ordering::Relaxed);
+            let size = *shared.gate.collapsed_size.lock().unwrap();
+            island::apply_geometry(&app, &settings.screen, collapsed.then_some(size));
+        }
     }
     integrations::settings_saved(&app, &settings.active_integrations);
     spotify::sync(&app, &settings.active_integrations);
@@ -217,6 +221,12 @@ fn language_changed(app: &AppHandle) {
 /// cursor poll; anything else → full panel and 60 Hz polling.
 #[tauri::command]
 fn set_collapsed(app: AppHandle, shared: State<Shared>, collapsed: bool, width: Option<f64>, height: Option<f64>) {
+    // The desktop owns the whole work area: an auto-close or a stray collapse
+    // must never shrink it behind the page's back. Exiting full screen calls
+    // set_fullscreen(false) first, so this only guards a real conflict.
+    if collapsed && shared.gate.fullscreen.load(Ordering::Relaxed) {
+        return;
+    }
     let pref = shared.settings.lock().unwrap().screen.clone();
     shared.gate.collapsed.store(collapsed, Ordering::Relaxed);
     // An older page sends no size: the wake strip, as before.
@@ -232,6 +242,31 @@ fn set_collapsed(app: AppHandle, shared: State<Shared>, collapsed: bool, width: 
     island::refresh_click_through(&app, &shared.gate);
     shared.gate.set_active(!collapsed);
     platform::set_pointer_watch(!collapsed);
+}
+
+/// Session-only full-screen desktop. The window grows to the display's work
+/// area and the page draws the dashboard inside it; going back restores the
+/// normal island geometry so the page can fold it to the bubble at the top.
+#[tauri::command]
+fn set_fullscreen(app: AppHandle, shared: State<Shared>, fullscreen: bool) {
+    let pref = shared.settings.lock().unwrap().screen.clone();
+    shared.gate.fullscreen.store(fullscreen, Ordering::Relaxed);
+    shared.gate.collapsed.store(false, Ordering::Relaxed);
+    *shared.gate.collapsed_size.lock().unwrap() = (island::STRIP_W, island::STRIP_H);
+    if fullscreen {
+        shared.gate.set_active(true);
+        island::apply_fullscreen(&app, &pref);
+        // The desktop has text fields and buttons: give it the keyboard.
+        if let Some(win) = island::window(&app) {
+            platform::set_activating(&win, true);
+            let _ = win.set_focus();
+        }
+    } else {
+        island::apply_geometry(&app, &pref, None);
+    }
+    island::refresh_click_through(&app, &shared.gate);
+    shared.gate.set_active(true);
+    platform::set_pointer_watch(true);
 }
 
 /// The front end pushes the island shape; Rust decides click-through from it.
@@ -256,6 +291,10 @@ fn focus_window(app: AppHandle, focused: bool) {
 #[tauri::command]
 fn reposition(app: AppHandle, shared: State<Shared>) {
     let pref = shared.settings.lock().unwrap().screen.clone();
+    if shared.gate.fullscreen.load(Ordering::Relaxed) {
+        island::apply_fullscreen(&app, &pref);
+        return;
+    }
     let collapsed = shared.gate.collapsed.load(Ordering::Relaxed);
     let size = *shared.gate.collapsed_size.lock().unwrap();
     island::apply_geometry(&app, &pref, collapsed.then_some(size));
@@ -1021,6 +1060,7 @@ pub fn run() {
             save_settings,
             set_system_languages,
             set_collapsed,
+            set_fullscreen,
             set_island_rect,
             focus_window,
             reposition,

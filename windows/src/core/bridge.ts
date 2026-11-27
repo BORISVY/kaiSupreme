@@ -291,6 +291,9 @@ export const Bridge = {
   setCollapsed: (collapsed: boolean, width?: number, height?: number) =>
     call<void>("set_collapsed", { collapsed, width: width ?? null, height: height ?? null }),
 
+  /** Session-only full-screen desktop: fill the display's work area, or restore the island. */
+  setFullscreen: (fullscreen: boolean) => call<void>("set_fullscreen", { fullscreen }),
+
   /**
    * Pushes the island shape in window coordinates. Rust flips click-through from
    * its own cursor poll, so the flag is never a frame behind a click.

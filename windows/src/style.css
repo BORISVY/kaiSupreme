@@ -6113,3 +6113,365 @@ html[data-theme] #island .header-actions button.on {
   font-size: 13px;
   cursor: default;
 }
+
+/* ── Full-screen desktop ───────────────────────────────────────────────────── */
+/* Only the new desktop view is restyled. Every shipped card keeps the layout
+   it has in main; this section is scoped to #island.fullscreen and .view.desktop. */
+
+#island.fullscreen {
+  background: radial-gradient(900px 520px at 14% -10%, rgba(99, 102, 241, 0.24), transparent 70%),
+    radial-gradient(760px 520px at 92% 8%, rgba(34, 211, 238, 0.16), transparent 72%),
+    #06070c;
+  border-radius: 0;
+}
+
+#island.fullscreen #island-clip {
+  border-radius: 0;
+}
+
+#island.fullscreen #content {
+  padding: 22px 30px 28px;
+}
+
+#island.fullscreen #header {
+  height: 48px;
+  flex-basis: 48px;
+  margin: 0;
+}
+
+#island.fullscreen .tabs {
+  gap: 8px;
+  padding-left: 4px;
+}
+
+#island.fullscreen .header-actions {
+  gap: 18px;
+  padding-right: 4px;
+}
+
+#island.fullscreen .header-actions button {
+  width: 28px;
+  height: 28px;
+}
+
+#island.fullscreen .header-actions .fullscreen-toggle {
+  color: var(--neon-accent);
+}
+
+#island.fullscreen .view.desktop {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 2px;
+  transform: none;
+}
+
+.desk-hero {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  flex: 0 0 auto;
+  min-height: 190px;
+}
+
+.desk-kai-slot {
+  position: relative;
+  width: 210px;
+  height: 190px;
+  flex: 0 0 210px;
+  display: grid;
+  place-items: center;
+}
+
+.desk-kai-ring {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(99, 102, 241, 0.28), rgba(6, 7, 12, 0) 70%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.desk-hero-copy {
+  min-width: 0;
+}
+
+.desk-eyebrow {
+  color: var(--neon-accent);
+  font: 600 11px var(--font);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.desk-title {
+  margin: 8px 0 6px;
+  color: var(--ink);
+  font: 650 32px/1.15 var(--font);
+  letter-spacing: -0.03em;
+}
+
+.desk-sub {
+  margin: 0;
+  color: var(--dim);
+  font: 400 14px/1.45 var(--font);
+}
+
+.desk-hero-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.desk-primary,
+.desk-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: 550 12.5px var(--font);
+  cursor: default;
+}
+
+.desk-primary {
+  border: 1px solid transparent;
+  background: var(--neon-accent);
+  color: #05060a;
+}
+
+.desk-ghost {
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+}
+
+.desk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  flex: 0 0 auto;
+}
+
+.desk-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--dim);
+  font: 500 12px var(--font);
+}
+
+.desk-stat b {
+  color: var(--ink);
+  font: 650 22px var(--font);
+}
+
+.desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.desk-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid var(--hairline);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+.desk-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.desk-panel-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 620 14px var(--font);
+}
+
+.desk-more {
+  border: 0;
+  background: transparent;
+  color: var(--neon-accent);
+  font: 550 11px var(--font);
+  cursor: default;
+}
+
+.desk-sessions-list,
+.desk-chat-history {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.desk-session {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  cursor: default;
+}
+
+.desk-session:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.desk-session-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.desk-session-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.desk-session-copy b {
+  color: var(--ink);
+  font: 550 12.5px var(--font);
+}
+
+.desk-session-copy span {
+  color: var(--dim-2);
+  font: 400 11px var(--font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-state {
+  color: var(--dim-2);
+  font: 500 10px var(--font);
+  text-transform: uppercase;
+}
+
+.desk-state-working,
+.desk-state-thinking {
+  color: #22d3ee;
+}
+
+.desk-state-approval,
+.desk-state-question {
+  color: #f5a524;
+}
+
+.desk-state-error {
+  color: #fb7185;
+}
+
+.desk-state-finished {
+  color: #a3e635;
+}
+
+.desk-empty,
+.desk-chat-preview {
+  color: var(--dim-2);
+  font: 400 11.5px var(--font);
+}
+
+.desk-turn {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font: 400 11.5px/1.4 var(--font);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.desk-turn.user {
+  background: rgba(99, 102, 241, 0.16);
+}
+
+.desk-turn span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.desk-chat-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex: 0 0 auto;
+}
+
+.desk-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background: rgba(0, 0, 0, 0.24);
+  color: var(--ink);
+  font: 400 12px var(--font);
+  outline: none;
+}
+
+.desk-chat-input:focus {
+  border-color: var(--neon-accent);
+}
+
+.desk-send {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: var(--neon-accent);
+  color: #05060a;
+  cursor: default;
+}
+
+.desk-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.desk-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 82px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--dim);
+  font: 500 11.5px var(--font);
+  cursor: default;
+}
+
+.desk-tile:hover {
+  border-color: var(--neon-accent);
+  color: var(--ink);
+  background: rgba(99, 102, 241, 0.12);
+}

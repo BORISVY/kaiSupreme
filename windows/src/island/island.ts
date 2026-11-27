@@ -207,6 +207,11 @@ export class Island {
     this.build();
     this.wireFsm();
     this.wireInput();
+    // Rust resizes the window to the work area; the island follows it once the
+    // webview reports the new CSS viewport.
+    window.addEventListener("resize", () => {
+      if (State.fullscreen) this.animateGeometry(false);
+    });
     this.engine.onDizzy = () => this.handleDizzy();
     this.greeting.onComplete = () => {
       this.fsm.greetComplete();
@@ -358,6 +363,8 @@ export class Island {
         this.engine.react("theme");
         State.notify();
       },
+      toggleFullscreen: () => this.toggleFullscreen(),
+      leaveFullscreenTo: (v) => this.leaveFullscreenTo(v),
       openSettingsWindow: () => void Bridge.openSettingsWindow(),
       openTutorial: () => this.openTutorial(),
       blip: () => Sound.play("blip"),
@@ -696,6 +703,12 @@ export class Island {
   }
 
   expand(view: IslandViewName) {
+    // An alert or a tab click while the desktop is up: bring back the ordinary
+    // island card rather than stretching it across the whole monitor.
+    if (State.fullscreen && view !== "desktop") {
+      this.leaveFullscreenTo(view);
+      return;
+    }
     this.closePalette();
     this.closeFocus();
     this.stopSequenceIfLeaving(view);
@@ -708,6 +721,10 @@ export class Island {
   }
 
   setView(view: IslandViewName) {
+    if (State.fullscreen && view !== "desktop") {
+      this.leaveFullscreenTo(view);
+      return;
+    }
     this.closeDigest();
     this.closePalette();
     this.closeFocus();
@@ -727,7 +744,76 @@ export class Island {
     State.notify();
   }
 
+  /** Grow the window to the monitor's work area and show the desktop dashboard. */
+  private enterFullscreen() {
+    if (State.fullscreen) return;
+    Sound.resume();
+    State.lastActivity = performance.now();
+    this.closePalette();
+    this.closeFocus();
+    this.closeDigest();
+    this.closeTutorial(false);
+    State.fullscreen = true;
+    State.isPinned = true;
+    this.fsm.pinned = true;
+    this.fsm.cancelTimers();
+    State.view = "desktop";
+    this.islandEl.classList.add("fullscreen");
+    void Bridge.setFullscreen(true);
+    void Bridge.focusWindow(true);
+    this.animateGeometry(false);
+    State.notify();
+  }
+
+  /**
+   * Back to the bubble at the top. `nextView` keeps the panel open on an
+   * ordinary card instead (used by the dashboard's shortcuts and by alerts).
+   */
+  private exitFullscreen(nextView?: IslandViewName) {
+    if (!State.fullscreen) {
+      if (nextView) this.setView(nextView);
+      return;
+    }
+    State.fullscreen = false;
+    this.islandEl.classList.remove("fullscreen");
+    void Bridge.setFullscreen(false);
+    void Bridge.focusWindow(false);
+    if (nextView) {
+      State.isPinned = this.tutorialOpen;
+      this.fsm.pinned = State.isPinned || State.pendingApproval != null;
+      this.fsm.forceHome();
+      State.view = nextView;
+      this.animateGeometry(false);
+      State.lastActivity = performance.now();
+    } else {
+      State.isPinned = this.tutorialOpen || State.pendingApproval != null;
+      this.fsm.pinned = State.isPinned;
+      State.view = State.defaultView();
+      this.fsm.forcePetit();
+    }
+    State.notify();
+  }
+
+  toggleFullscreen() {
+    if (State.fullscreen) this.exitFullscreen();
+    else this.enterFullscreen();
+  }
+
+  /** Dashboard tile / alert: leave the desktop, then show the requested view. */
+  leaveFullscreenTo(view?: IslandViewName) {
+    this.exitFullscreen(view);
+  }
+
+  /** Public for main.ts after a display change re-sizes the full-screen window. */
+  animateGeometryForScreen() {
+    this.animateGeometry(false);
+  }
+
   collapse() {
+    if (State.fullscreen) {
+      this.exitFullscreen();
+      return;
+    }
     this.closeDigest();
     this.closePalette();
     this.closeFocus();
@@ -1443,11 +1529,11 @@ export class Island {
     if (State.mode === "hidden" && this.closedShows) {
       return { w: this.closedW, h: CLOSED_H, r: 10 };
     }
-    let { w, h } = islandSize(State.mode, State.view, State.chatHistory.length);
+    let { w, h } = islandSize(State.mode, State.view, State.chatHistory.length, State.fullscreen);
     if (State.mode === "expanded" && State.view === "question" && State.pendingApproval?.questions) {
       h = QUESTION_PICKER_H;
     }
-    const r = State.mode === "expanded" ? EXPANDED_CORNER : ROUNDED_CORNER;
+    const r = State.fullscreen ? 0 : State.mode === "expanded" ? EXPANDED_CORNER : ROUNDED_CORNER;
     return { w, h, r };
   }
 
@@ -1501,6 +1587,8 @@ export class Island {
   // ── Window collapse (hidden → tiny wake strip, zero polling) ────────────────
 
   private updateWindowCollapsed() {
+    // The desktop owns the whole work area; never shrink it behind the page.
+    if (State.fullscreen) return;
     if (this.collapseTimer != null) {
       window.clearTimeout(this.collapseTimer);
       this.collapseTimer = null;
@@ -1687,6 +1775,16 @@ export class Island {
     // a terminal — so it may fold a waiting card away, as Escape in the notch
     // does on macOS.
     window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && State.fullscreen) {
+        // The desktop is pinned so no timer folds it: Escape must still take
+        // it back to the bubble (or to a permission that arrived meanwhile).
+        e.preventDefault();
+        e.stopPropagation();
+        const approval = State.pendingApproval;
+        this.exitFullscreen(approval ? (approval.questions ? "question" : "approval") : undefined);
+        State.lastActivity = performance.now();
+        return;
+      }
       if (e.key === "Escape" && State.mode === "expanded") {
         if (this.tutorialOpen) {
           e.preventDefault();
@@ -2094,6 +2192,7 @@ export class Island {
   // ── DOM sync ────────────────────────────────────────────────────────────────
 
   private syncDom() {
+    this.islandEl.classList.toggle("fullscreen", State.fullscreen);
     const expanded = State.mode === "expanded";
     const greetingActive = expanded && State.view === "greeting";
 

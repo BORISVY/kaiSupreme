@@ -36,6 +36,7 @@ import { buildShortcuts } from "./shortcuts";
 import { buildOrbit } from "./orbit";
 import { buildTheme } from "./theme";
 import { buildGames } from "./games";
+import { buildDesktop } from "./desktop";
 import { buildSpotifyCard, buildSpotifyPill, type SpotifyPillHost } from "./spotify";
 import { SPOTIFY_ID } from "../core/spotify";
 import { SYSTEM_ID, System } from "../core/system";
@@ -91,6 +92,10 @@ export interface ViewActions {
   askChat(text: string): void;
   /** Theme Studio: keeps a preset and an optional accent, then repaints KAI. */
   setTheme(theme: string, accent: string): void;
+  /** Full-screen desktop: grow the window to the monitor or fold back to the bubble. */
+  toggleFullscreen(): void;
+  /** Leave the desktop, then open an ordinary island view (or just the bubble). */
+  leaveFullscreenTo(v?: IslandViewName): void;
 }
 
 export interface ViewHost {
@@ -233,6 +238,21 @@ export function buildHeader(actions: ViewActions): ViewHost {
     },
     svg(ICONS.paletteLine, 18, { stroke: 1.6 }),
   );
+  // Full-screen desktop. Appended with the other actions, before ✕: no tab or
+  // Ctrl+number index changes. The same button folds back to the bubble.
+  const fullBtn = h(
+    "button",
+    {
+      class: "fullscreen-toggle",
+      title: tl("Full screen"),
+      "aria-label": tl("Full screen"),
+      onclick: () => {
+        actions.blip();
+        actions.toggleFullscreen();
+      },
+    },
+    svg(ICONS.expand, 18, { stroke: 1.7 }),
+  );
   // Plan usage pills (off by default): before the gear, Claude first, as on the Mac.
   const claudePill = buildPlanPill(false);
   const codexPill = buildPlanPill(true);
@@ -248,7 +268,7 @@ export function buildHeader(actions: ViewActions): ViewHost {
     "div",
     { id: "header" },
     h("div", { class: "tabs" }, tabHome, tabHoje, tabChat, tabHistory, tabDrop, tabLaunch, tabMemory, tabPomodoro, tabShortcuts, tabOrbit, tabGames),
-    h("div", { class: "header-actions" }, planPills, helpBtn, gearBtn, soundBtn, updateBtn, themeBtn, closeBtn),
+    h("div", { class: "header-actions" }, planPills, helpBtn, gearBtn, soundBtn, updateBtn, themeBtn, fullBtn, closeBtn),
   );
   const headerActions = el.lastElementChild as HTMLElement;
 
@@ -279,6 +299,14 @@ export function buildHeader(actions: ViewActions): ViewHost {
       themeBtn.title = themeLabel;
       themeBtn.setAttribute("title", themeLabel);
       themeBtn.setAttribute("aria-label", themeLabel);
+      // One button, two icons: expand into the desktop, collapse back home.
+      // t() here, as for the theme tooltip: the label is rewritten on each sync.
+      const fullLabel = State.fullscreen ? t("Back to bubble") : t("Full screen");
+      fullBtn.title = fullLabel;
+      fullBtn.setAttribute("aria-label", fullLabel);
+      fullBtn.classList.toggle("on", State.fullscreen);
+      clear(fullBtn);
+      fullBtn.append(svg(State.fullscreen ? ICONS.collapse : ICONS.expand, 18, { stroke: 1.7 }));
       gearBtn.classList.toggle("on", v === "settings");
       clear(gearBtn);
       gearBtn.append(v === "settings" ? svg(ICONS.gearFill, 18) : svg(ICONS.gearLine, 18, { stroke: 1.6 }));
@@ -1081,6 +1109,7 @@ export function buildViews(
   map.set("orbit", buildOrbit());
   map.set("theme", buildTheme(actions));
   map.set("games", buildGames(actions));
+  map.set("desktop", buildDesktop(actions));
   // Not in the Windows v1: sending a file by email, window attach + web result.
   map.set("mail", buildPlaceholder(tl("Sending by email isn't in this version."), ""));
   map.set("searching", buildPlaceholder(tl("Claude is searching…"), ""));

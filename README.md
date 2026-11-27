@@ -35,7 +35,10 @@ A ilha tem três estados: **fechada** (uma barra fina no topo), **compacta** (co
 KAI e os pills das integrações ativas) e **aberta** (painel com 11 abas). Passe o
 mouse para revelar, clique para abrir e use **✕** para recolher — uma permissão
 pendente nunca é perdida ao recolher. O botão de paleta no cabeçalho abre os
-**10 temas** em um clique.
+**10 temas** em um clique. O botão de expandir no cabeçalho abre o **modo tela
+cheia**: uma área de trabalho em grade, com sessões, chat, atalhos e KAI em
+destaque. O mesmo botão (ou **✕**) volta à bolha no topo; o modo dura só a
+sessão e nunca é gravado em `settings.json`.
 
 <table>
   <tr>
@@ -55,6 +58,9 @@ pendente nunca é perdida ao recolher. O botão de paleta no cabeçalho abre os
   </tr>
   <tr>
     <td colspan="2" align="center"><b>Busca web no chat</b><br><img src="windows/screenshots/web-search.png" width="640" alt="Ajustes do KAI com a opção Busca na web no chat desligada"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Modo tela cheia</b><br><img src="windows/screenshots/fullscreen.png" width="640" alt="Área de trabalho em tela cheia com sessões, chat e atalhos em grade"></td>
   </tr>
 </table>
 
@@ -282,7 +288,13 @@ pelo instalador. Veja [Melhorias deste fork](#melhorias-deste-fork) e
    prompt passa a pedir a ferramenta para fatos atuais. Consulta limitada a
    DuckDuckGo (com fallback de Bing para cotações), sem chave e sem nova
    dependência. A opção começou desligada e não cria tag/release por si só.
-7. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **717**
+7. **Modo tela cheia** — um botão no cabeçalho da ilha expandida cresce a janela
+   até a área útil do monitor e abre uma nova view de área de trabalho: KAI em
+   destaque, sessões, chat e atalhos para as telas existentes. O mesmo botão, ou
+   **✕**, recolhe tudo de volta à bolha no topo. As views antigas não foram
+   redesenhadas; o modo é transitório (nada em `settings.json`) e um alerta
+   pendente continua aparecendo na ilha normal.
+8. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **717**
    testes Rust no workspace (0 falhas, 6 ignorados), mais **35** de integração;
    `npm run pack` e instalação `/S` com exit 0. O smoke pela UI Automation
    confirmou os 10 cartões, o clique em Ocean e a captura real em
