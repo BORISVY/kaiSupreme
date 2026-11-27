@@ -76,6 +76,10 @@ pub struct Settings {
     pub lmstudio_url: String,
     /// Any other OpenAI-compatible server; its key, if any, is in the keychain.
     pub custom_url: String,
+    /// Web search for chat models that speak the OpenAI API. Off by default;
+    /// while off, no search host is contacted and no `web_search` tool is sent.
+    /// On, every search still waits for the island's Allow card (web_search.rs).
+    pub web_search_enabled: bool,
     /// Global shortcuts the user changed, by action id; the others keep their
     /// default (see shortcuts.rs).
     pub shortcuts: crate::shortcuts::Bindings,
@@ -238,6 +242,7 @@ impl Default for Settings {
             ollama_url: String::new(),
             lmstudio_url: String::new(),
             custom_url: String::new(),
+            web_search_enabled: false,
             shortcuts: Default::default(),
             tutorial_done: false,
             theme: "cyber".into(),
@@ -554,6 +559,7 @@ mod tests {
   "ollamaUrl": "http://127.0.0.1:11434",
   "lmstudioUrl": "http://127.0.0.1:1234",
   "customUrl": "https://llm.example.com",
+  "webSearchEnabled": true,
   "shortcuts": { "openChat": { "keys": "Ctrl+Shift+K", "enabled": false } },
   "tutorialDone": true,
   "theme": "matrix",
@@ -1116,6 +1122,7 @@ mod tests {
                 "ollamaUrl",
                 "lmstudioUrl",
                 "customUrl",
+                "webSearchEnabled",
                 "shortcuts",
                 "tutorialDone",
                 "theme",

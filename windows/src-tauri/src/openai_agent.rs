@@ -21,16 +21,18 @@ use tauri::AppHandle;
 use crate::chat::{self, Chat, ChatContext, ChatReply};
 use crate::i18n::{t, tf};
 use crate::local_chat::{self, Server};
-use crate::{net, voice};
+use crate::{net, voice, web_search};
 
 /// Ceiling for one answer, as local_chat's.
 const MAX_TOKENS: u32 = 4096;
 /// Steps of the loop: enough for look → act → look again.
 const STEPS: usize = 8;
 
-/// brain::agent_tools(), in the OpenAI dialect.
-fn tools() -> Vec<Value> {
-    voice::brain::agent_tools()
+/// brain::agent_tools(), in the OpenAI dialect, plus web search when the user
+/// switched it on in Settings → Chat. The model never sees a tool that would
+/// fail: with the switch off, neither the prompt nor the tool list claims web.
+fn tools(web: bool) -> Vec<Value> {
+    let mut list: Vec<Value> = voice::brain::agent_tools()
         .into_iter()
         .map(|tool| {
             json!({
@@ -42,7 +44,11 @@ fn tools() -> Vec<Value> {
                 },
             })
         })
-        .collect()
+        .collect();
+    if web {
+        list.push(web_search::tool());
+    }
+    list
 }
 
 /// One chat turn with the server's tools; the answer is whatever text the model
@@ -54,6 +60,7 @@ pub async fn send(
     model: &str,
     query: String,
     context: Option<ChatContext>,
+    web: bool,
 ) -> Result<ChatReply, String> {
     let base = local_chat::base_url(server)?;
     if model.is_empty() {
@@ -63,11 +70,11 @@ pub async fn send(
 
     let turn = chat.begin(server.id);
     let user = json!({ "role": "user", "content": local_chat::user_text(turn.first, context.as_ref(), &query) });
-    let mut messages = vec![json!({ "role": "system", "content": chat::system_prompt(false) })];
+    let mut messages = vec![json!({ "role": "system", "content": chat::system_prompt(web) })];
     messages.extend(turn.history.iter().cloned());
     messages.push(user.clone());
 
-    let tools = tools();
+    let tools = tools(web);
     let mut offer_tools = true;
     // What the model saw this turn, in order, for the history it keeps.
     let mut wire = vec![user];
@@ -113,7 +120,15 @@ pub async fn send(
         for call in &calls {
             let id = call["id"].as_str().unwrap_or("").to_string();
             let name = call["function"]["name"].as_str().unwrap_or("");
-            let (result, _acted) = voice::run_tool(app, name, &arguments(call));
+            let args = arguments(call);
+            // Web search is the one tool that reaches a third party, so it is
+            // only callable while its switch is on, and it asks on every use.
+            let result = if web && name == "web_search" {
+                let query = args["query"].as_str().unwrap_or("");
+                json!(web_search::run(app, query).await.unwrap_or_else(|e| e))
+            } else {
+                voice::run_tool(app, name, &args).0
+            };
             let (tool_message, picture) = result_messages(&id, &result);
             messages.push(tool_message.clone());
             wire.push(tool_message);
@@ -274,17 +289,21 @@ mod tests {
 
     #[test]
     fn the_tools_are_wrapped_the_way_the_openai_api_wants_them() {
-        let tools = tools();
-        assert_eq!(tools.len(), voice::brain::agent_tools().len());
-        for tool in &tools {
+        let list = tools(false);
+        assert_eq!(list.len(), voice::brain::agent_tools().len());
+        assert!(list.iter().all(|t| t["function"]["name"] != "web_search"));
+        let with_web = tools(true);
+        assert_eq!(with_web.len(), list.len() + 1);
+        assert!(with_web.iter().any(|t| t["function"]["name"] == "web_search"));
+        for tool in &list {
             assert_eq!(tool["type"], "function");
             assert!(tool["function"]["name"].as_str().is_some_and(|n| !n.is_empty()));
             assert!(tool["function"]["description"].as_str().is_some());
             assert_eq!(tool["function"]["parameters"]["type"], "object");
         }
-        let click = tools.iter().find(|t| t["function"]["name"] == "click").expect("click");
+        let click = list.iter().find(|t| t["function"]["name"] == "click").expect("click");
         assert_eq!(click["function"]["parameters"]["required"], json!(["x", "y"]));
-        let open = tools.iter().find(|t| t["function"]["name"] == "open_app").expect("open_app");
+        let open = list.iter().find(|t| t["function"]["name"] == "open_app").expect("open_app");
         assert_eq!(open["function"]["parameters"]["required"], json!(["name"]));
     }
 

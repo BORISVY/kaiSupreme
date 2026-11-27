@@ -156,6 +156,8 @@ export interface Settings {
   ollamaUrl: string;
   lmstudioUrl: string;
   customUrl: string;
+  /** Web search for OpenAI-compatible chat models; each search asks first. */
+  webSearchEnabled?: boolean;
   /** Global shortcuts the user changed, by action id (see core/shortcuts.ts). */
   shortcuts: Bindings;
   /** The first-run walkthrough has been finished or skipped; Rust owns the file. */
@@ -239,6 +241,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ollamaUrl: "",
   lmstudioUrl: "",
   customUrl: "",
+  webSearchEnabled: false,
   shortcuts: {},
   tutorialDone: false,
   theme: "cyber",

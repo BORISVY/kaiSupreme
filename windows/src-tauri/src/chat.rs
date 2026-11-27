@@ -278,8 +278,9 @@ pub fn profile_block() -> String {
 }
 
 /// KAI's instructions. Greets the user by their first name when the account
-/// has one worth using (identity.rs), and only claims web search where the
-/// provider runs it (Claude).
+/// has one worth using (identity.rs), and only claims web search where it is
+/// really available: Claude's own tool, or the opt-in tool of an
+/// OpenAI-compatible server (web_search.rs).
 pub fn system_prompt(web_search: bool) -> String {
     let mut base = system_prompt_for(crate::identity::first_name(), web_search);
     // Seeing and acting, said only where it is possible (Windows for now).
@@ -298,7 +299,7 @@ fn system_prompt_for(first_name: Option<&str>, web_search: bool) -> String {
         None => "You are KAI, a personal AI assistant living at the top of the user's screen.".to_string(),
     };
     let abilities = if web_search {
-        "You have web search access and can help with absolutely anything — research, coding, finding places, recommendations, tasks, questions."
+        "You have web search access through the web_search tool: use it for current facts, prices, quotes, news and anything you are unsure about. Each call asks the user for approval on the island; if they deny it, say so and answer with what you know."
     } else {
         "You can help with absolutely anything — research, coding, recommendations, tasks, questions. You have no web access: say so when something needs current information."
     };
@@ -411,7 +412,7 @@ pub async fn send(
         // is offered the agent's tools too, so the chat can look at the screen
         // and act, each action behind its own card.
         #[cfg(windows)]
-        return crate::openai_agent::send(app, chat, &server, &model, query, context).await;
+        return crate::openai_agent::send(app, chat, &server, &model, query, context, settings.web_search_enabled).await;
         #[cfg(not(windows))]
         return local_chat::send(app, chat, &server, &model, query, context).await;
     }
@@ -535,10 +536,12 @@ mod tests {
     }
 
     #[test]
-    fn the_prompt_greets_by_first_name_and_claims_web_search_only_for_claude() {
+    fn the_prompt_greets_by_first_name_and_claims_web_search_only_when_available() {
         let p = system_prompt_for(Some("Louis"), true);
         assert!(p.starts_with("You are KAI, Louis's personal AI assistant living at the top of their screen."));
         assert!(p.contains("web search access"));
+        assert!(p.contains("web_search tool"));
+        assert!(p.contains("approval on the island"));
         assert!(p.contains("light Markdown"));
         let p = system_prompt_for(None, false);
         assert!(p.starts_with("You are KAI, a personal AI assistant living at the top of the user's screen."));

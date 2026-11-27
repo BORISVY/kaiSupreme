@@ -669,7 +669,28 @@ const CHAT_STRINGS = {
   get invalid() { return t("Not a valid http:// or https:// address."); },
   noModels: (name: string) => t("No models yet. Download one in {name} first.", { name }),
   models: (n: number) => tn("{count} model", "{count} models", n),
+  get webTitle() { return t("Web search in chat"); },
+  get webHint() { return t("When on, OpenAI-compatible models can look things up on the web. Each search asks for your approval on the island; the query goes only to DuckDuckGo, or to Bing if DuckDuckGo has no answer. Nothing is sent while this is off."); },
 };
+
+/**
+ * Web search is an opt-in for chat models that speak the OpenAI API. With the
+ * switch off the tool is not even offered, so no query can leave the machine
+ * by this path. With it on, each search still waits for Allow on the island.
+ */
+function webSearchSection(): HTMLElement {
+  const sw = toggle(settings.webSearchEnabled ?? false, (on) => {
+    settings.webSearchEnabled = on;
+    void save();
+  });
+  return h(
+    "section",
+    {},
+    h("h2", {}, h("span", { text: CHAT_STRINGS.webTitle })),
+    h("div", { class: "hint", text: CHAT_STRINGS.webHint }),
+    h("div", { class: "row" }, h("label", { text: CHAT_STRINGS.webTitle }), sw),
+  );
+}
 
 interface CloudDef {
   id: "google" | "openai" | "openrouter";
@@ -1644,7 +1665,7 @@ async function render() {
     focus: () => [focusSection()],
     pills: () => [activePillsSection(connected)],
     agents: () => [claudeSection(status), agentsSection(agents), planSection(status)],
-    chat: () => [profileSection(), foldersSection(), routingSection({ settings, toggle, save: () => void save() }), subscriptionsSection(), apiSection(hasKey, claudeRelay), chatProvidersSection(chatKeys, keyChanged), localSection(customKey)],
+    chat: () => [profileSection(), foldersSection(), routingSection({ settings, toggle, save: () => void save() }), subscriptionsSection(), apiSection(hasKey, claudeRelay), chatProvidersSection(chatKeys, keyChanged), localSection(customKey), webSearchSection()],
     integrations: () => [integrationsSection(present), ...whatsappSections(), ...telegramSections()],
     phone: () => [phoneSection(settings.phoneLink ?? false, toggle, settings)],
     shortcuts: () => [shortcutsSection(shortcutReport)],

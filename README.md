@@ -53,6 +53,9 @@ pendente nunca é perdida ao recolher. O botão de paleta no cabeçalho abre os
   <tr>
     <td colspan="2" align="center"><b>10 temas visuais</b><br><img src="windows/screenshots/themes.png" width="640" alt="Seletor de temas do KAI com dez opções"></td>
   </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Busca web no chat</b><br><img src="windows/screenshots/web-search.png" width="640" alt="Ajustes do KAI com a opção Busca na web no chat desligada"></td>
+  </tr>
 </table>
 
 ---
@@ -77,6 +80,13 @@ pendente nunca é perdida ao recolher. O botão de paleta no cabeçalho abre os
 
 - Chat na ilha com **suas próprias chaves** (Anthropic, Gemini, ChatGPT, Ollama,
   LM Studio ou endpoint compatível/OpenAI), com histórico reabertável.
+- **Busca web opcional no chat** para modelos compatíveis com OpenAI (inclui
+  NVIDIA NIM, Ollama, LM Studio e endpoints custom). O interruptor fica em
+  **Ajustes → Chat → Busca na web no chat** e começa **desligado**; antes de
+  cada consulta, a ilha mostra um cartão com **Permitir/Negar**. A consulta vai
+  só ao DuckDuckGo (ou ao Bing se o DuckDuckGo não tiver resposta, como em
+  cotações), sem conta, chave ou token — a chave do provedor de IA nunca é
+  enviada ao serviço de busca.
 - **Memória local** editável (`kai-memory.json`, até 50 notas de uma linha) com
   adicionar/editar/esquecer e filtro de segredos na gravação e na leitura.
 - **Captura rápida** (`note:`, `nota:`, `remind 10m:`, `lembre 10m:`, `chat:` e
@@ -215,7 +225,10 @@ sinalizar `Trojan:Win32/Wacatac.H!ml`, atualize as definições com
 - **Sem telemetria e sem conta.** Segredos ficam no Credential Manager do
   Windows, Keychain da Apple ou Secret Service do Linux.
 - Nenhuma chamada de rede a serviços que você não configurou, exceto a checagem
-  anônima de updates no GitHub e as consultas de preço nas lojas que você ativar.
+  anônima de updates no GitHub, as consultas de preço nas lojas que você ativar
+  e — **somente com o interruptor ligado e a confirmação de cada busca** —
+  DuckDuckGo/Bing. Com o interruptor desligado, nenhuma consulta sai do computador
+  por esse caminho e a ferramenta nem chega a ser oferecida ao modelo.
 - Microfone e voz ("OK KAI") só com permissão explícita; pedidos de permissão
   nunca são silenciados por foco, reunião ou WhatsApp.
 - Mensagens de WhatsApp/Telegram ficam em memória e são esquecidas ao sair.
@@ -261,13 +274,21 @@ pelo instalador. Veja [Melhorias deste fork](#melhorias-deste-fork) e
    originais, com tokens CSS próprios, nomes traduzidos nos 14 idiomas e o mesmo
    `settings.json` — sem nova dependência, timer ou chamada de rede. O tooltip do
    botão passou a nomear o tema ativo (por exemplo, `Alterar tema · Azul oceano`).
-6. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **712**
-   testes Rust (0 falhas, 6 ignorados), `npm run pack` e instalação `/S` com exit 0.
-   O smoke pela UI Automation confirmou os 10 cartões, o clique em Ocean e a
-   captura real em `windows/screenshots/themes.png`. A release 0.5.10 passou pelo
-   validador de *What's new* (14 idiomas) e gerou NSIS + MSI com `ProductVersion`
-   0.5.10. O smoke do updater de 0.5.9 → 0.5.10 terminou sem erros e com os
-   dados do usuário restaurados. Detalhes, hashes e decisões em
+6. **Busca web no Nemotron e em compatíveis** — o mesmo chat que antes dizia
+   "sem internet" agora pode usar a ferramenta `web_search` quando o interruptor
+   **Ajustes → Chat → Busca na web no chat** está ligado. O prompt passa a pedir
+   a ferramenta para fatos atuais; cada chamada mostra o cartão
+   **Permitir/Negar** na ilha antes de qualquer requisição. Consulta limitada a
+   DuckDuckGo (com fallback de Bing para cotações), sem chave e sem nova
+   dependência. A opção começou desligada e não cria tag/release por si só.
+7. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **717**
+   testes Rust no workspace (0 falhas, 6 ignorados), mais **35** de integração;
+   `npm run pack` e instalação `/S` com exit 0. O smoke pela UI Automation
+   confirmou os 10 cartões, o clique em Ocean e a captura real em
+   `windows/screenshots/themes.png`. A release 0.5.10 passou pelo validador de
+   *What's new* (14 idiomas) e gerou NSIS + MSI com `ProductVersion` 0.5.10. O
+   smoke do updater de 0.5.9 → 0.5.10 terminou sem erros e com os dados do
+   usuário restaurados. Detalhes, hashes e decisões em
    [`FORK-PLAN.md`](FORK-PLAN.md).
 
 ---

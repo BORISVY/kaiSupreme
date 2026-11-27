@@ -1061,3 +1061,71 @@ nenhum processo `coucou` aberto.
   falhou por um bug do próprio teste (listar elementos de uma janela nula quando
   o cartão não abria sozinho), não do app; corrigido o clique no botão, o smoke
   terminou `UPDATER SMOKE OK`, exit 0.
+
+## Busca web opt-in para chat OpenAI-compatível (2026-11-27)
+
+- **Pedido:** o Nemotron usado no chat via NVIDIA NIM (`customUrl =
+  https://integrate.api.nvidia.com`, modelo `nvidia/nemotron-3.5-super-vl-120b-a12b`)
+  respondia que não tinha internet. O usuário escolheu **Busca com confirmação**:
+  busca real, opt-in visível e um cartão antes de cada consulta.
+- **Diagnóstico:** não era bloqueio de rede. `openai_agent.rs` chamava
+  `chat::system_prompt(false)` e não oferecia ferramenta de busca; a frase
+  “You have no web access” vinha do prompt. O Claude já tem
+  `web_search_20260209`; OpenAI/Google/OpenRouter e servidores OpenAI-compatíveis
+  não tinham nada equivalente.
+- **Decisão:** nova ferramenta `web_search` apenas para o agente OpenAI-compatível
+  (`openai_agent.rs`), liberada por `settings.webSearchEnabled`, **desligada por
+  padrão**. Com o interruptor off, nem a ferramenta nem a frase de “web access”
+  vão ao modelo, e nenhum host de busca é contatado. Claude, OpenAI, Google e
+  OpenRouter seguem com o comportamento anterior; nenhuma chave é enviada ao
+  serviço de busca.
+- **Rede:** hosts fixos, sem chave e sem nova dependência (o `reqwest` existente).
+  DuckDuckGo Instant Answer primeiro; quando não há resposta — por exemplo em
+  cotações — Bing RSS como fallback. Testes com o User-Agent do app retornaram
+  HTTP 200 nos dois hosts. Consulta limitada a 200 caracteres, 5 resultados,
+  400 caracteres por linha e 4 000 caracteres no total; body limitado a 1 MiB e
+  timeout de 20 s. O cartão nomeia DuckDuckGo/Bing antes da consulta.
+- **Confirmação:** `web_search::run()` chama `voice::confirm_action()` antes de
+  qualquer GET e usa o mesmo cartão **Permitir/Negar** dos agentes. Negar devolve
+  um erro ao modelo sem abrir conexão; permissões nunca são silenciadas por
+  foco, reunião ou WhatsApp. Não há timer, polling nem chamada em segundo plano.
+- **Prompt:** `chat::system_prompt(true)` passa a instruir o uso de
+  `web_search` para fatos atuais, cotações e notícias, e avisa que cada chamada
+  pede aprovação. `system_prompt(false)` continua dizendo que não há web.
+- **Interface:** `Ajustes → Chat → Busca na web no chat` (novo `webSearchSection`
+  em `settings/main.ts`), com `Settings.webSearchEnabled` no TS e
+  `Settings.web_search_enabled` no Rust. Quatro chaves novas em `extra.json`
+  (`Web search in chat`, o texto do interruptor, `Allow web search?` e o texto com
+  `{query}`), traduzidas nos 13 idiomas além do inglês. `whats-new.json` e a
+  ordem de `PALETTE_COMMANDS` não foram tocados.
+- **README:** galeria ganhou `windows/screenshots/web-search.png` (1116×759,
+  SHA-256 `DB6298C374F88373214768D989B35963DC6738FB34C4BB7FC6D1CDF4CD9F3C9D`);
+  *Conversa, memória e o seu dia* e *Privacidade e desempenho* descrevem o
+  opt-in; *Melhorias deste fork* ganhou o item 6. Nenhuma versão foi anunciada:
+  o badge continua 0.5.10.
+- **Validação:** `python scripts/test-whats-new.py windows` aprovou 0.5.10 em 14
+  idiomas; `npx.cmd tsc --noEmit` exit 0; `npm.cmd test` 690/690;
+  `cargo test --workspace --locked -- --test-threads=1` 717 + 35, 0 falhas e 6
+  ignorados. Testes cobrem o parse das respostas do DuckDuckGo/Bing, o limite da
+  consulta, o tool `web_search` ausente/presente conforme o switch, o prompt com
+  e sem web e o campo novo indo e voltando de `settings.json` com default false.
+  O teste de i18n cobre as quatro chaves novas nos 14 códigos.
+- **Pacote local:** `npm.cmd run pack` exit 0, com
+  `KAI-Windows-0.5.10-setup.exe` (10 082 585 bytes, SHA-256
+  `D5F0BDF7956AD080B70FE54ADC2AC8E420372008E5721C993DEF581A989519EF`) e
+  `KAI-Windows-0.5.10.msi` (13 959 168 bytes, SHA-256
+  `F68956C0D76CF2127472A166AB7D432078E43BB8114F56DA1C6EF20366724A6D`),
+  `ProductVersion = 0.5.10`. São builds locais de validação: os assets já
+  publicados na release 0.5.10 não foram substituídos.
+- **Smoke (UI Automation):** instalador local `/S` exit 0, log
+  `--- KAI 0.5.10 started ---`, `Ajustes → Chat` abriu com o título
+  `Busca na web no chat` e a explicação completa; `webSearchEnabled` ficou
+  ausente/false, 0 linhas de erro no log e a captura real foi salva em
+  `windows/screenshots/web-search.png`. O script
+  `C:\Users\joaop\AppData\Local\Temp\opencode\kai-web-search-smoke.ps1` terminou
+  `WEB SEARCH SETTINGS SMOKE OK`, exit 0, restaurou `settings.json` byte a byte
+  (SHA-256 `DF8950304FECACB7B3FD11C76B337EEFA00EE2267DA5CBFCC75B597B0296C942`)
+  e não deixou processo `coucou` aberto.
+- **Publicação:** nenhuma tag, release ou atualização de instalador público foi
+  criada para esta melhoria. Publicar exige confirmação explícita; até lá a
+  mudança fica apenas no código/README locais.

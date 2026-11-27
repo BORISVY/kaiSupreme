@@ -69,6 +69,7 @@ mod telegram;
 mod tray;
 mod update;
 mod voice;
+mod web_search;
 #[cfg(windows)]
 mod webview_drop;
 mod webview_memory;
