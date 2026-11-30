@@ -51,6 +51,20 @@ Fixes:
 - **Instant page switches in Settings** *(Linux)* (#906 by @RomainBrocheton)
 - **The finished card goes away when a new prompt comes** (#587) and **the GitHub week strip is graded against its own week** (#611), by @rollecode
 
+## Windows and Linux 0.5.11 — November 30, 2026
+
+- **Full-screen desktop** — a button in the expanded island's header grows KAI
+  to the monitor's work area and opens a new desktop view: KAI in the spotlight,
+  sessions, chat, counters and shortcuts to the existing cards. The same button,
+  **✕** or Escape returns to the compact bubble at the top. It lasts only for
+  the session; nothing is written to `settings.json`, and a pending alert still
+  appears on the normal island
+- **Opt-in web search** — for OpenAI-compatible chats, the `web_search` tool can
+  look up current facts when **Settings → Chat → Web search in chat** is on.
+  Turning the switch on authorizes searches; the model no longer asks for a
+  an **Allow/Deny** card on every query. DuckDuckGo is used first, with Bing as a
+  fallback for quotes, no API key and no new dependency
+
 ## Windows and Linux 0.5.10 — November 26, 2026
 
 - **Ten visual themes** — a palette button in the island's header opens the

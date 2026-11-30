@@ -1223,5 +1223,40 @@ nenhum processo `coucou` aberto.
   bolha em **520×170**, `settings.json` byte a byte inalterado
   (SHA-256 `F6033D6F5863B8E454D99AC39A89EC40F0893B78FF90E71C28CE991A9CE1D207`)
   e zero linhas de erro no log. Captura: `windows/screenshots/fullscreen.png`.
-- **Publicação:** sem tag, release ou instalador público sem confirmação
-  explícita. O commit fica local até o usuário autorizar o push em `main`.
+- **Publicação:** o push do commit `3dd1d9b` em `main` foi autorizado e feito.
+  A tag/release `windows-v0.5.11` é a etapa seguinte, sem nova mudança de
+  comportamento.
+
+## Release Windows 0.5.11 — desktop e busca web (2026-11-30)
+
+- **Pedido:** publicar no GitHub as melhorias já validadas do modo tela cheia
+  e da busca web opt-in, para quem baixar o instalador recebê-las.
+- **Escolha:** `0.5.10 → 0.5.11`. O `0.6.0` do upstream permanece como uma
+  versão futura não publicada deste fork: o CHANGELOG e o *What's new* dele
+  descrevem mudanças que não são do KAI. A release é Windows/Linux
+  (`windows-v0.5.11`); o fluxo `v*` do Mac não é tocado, porque as mudanças são
+  apenas do Tauri.
+- **Arquivos de versão:** `windows/src-tauri/tauri.conf.json`,
+  `windows/Cargo.toml`, `windows/package.json`, `windows/package-lock.json`,
+  `windows/Cargo.lock`, `linux/arch/PKGBUILD` e a instrução de publicação em
+  `windows/README.md`. O updater lê `CARGO_PKG_VERSION`, então Rust e bundle
+  voltam a concordar.
+- **Notas:** nova seção `Windows and Linux 0.5.11` no `CHANGELOG.md`, nova
+  entrada `0.5.11` no `windows/src/whats-new/whats-new.json` (ícone
+  `sparkles`, 1 item nas 14 línguas), badge/versão/tabela atualizados no
+  `README.md` e decisões registradas aqui.
+- **Validação:** `npx tsc --noEmit` limpo; **690/690** testes JS; **717** testes
+  Rust no workspace (0 falhas, 6 ignorados) e **35** de integração;
+  `python scripts/test-whats-new.py` aprovou Mac `0.6.0` e Windows `0.5.11`;
+  `git diff --check` limpo. O smoke de UI da tela cheia já havia confirmado
+  1440×860, retorno à bolha 520×170, `settings.json` inalterado e zero erros
+  no log. `npm run pack` terminou exit 0 e gerou
+  `windows/release/KAI-Windows-0.5.11-setup.exe` (10 087 146 bytes, SHA-256
+  `0FA187348D29EC8A96FBCC254ED0E24F7F67E2D18B35DED5E5728F87602CC236`) e
+  `windows/release/KAI-Windows-0.5.11.msi` (13 967 360 bytes, SHA-256
+  `86C68AED704DE5E648619F4BBB3D51AF08FC6EEFF82AE9D3E03D87A5D596ADF8`); o
+  instalador reporta `ProductVersion = 0.5.11`. Os avisos do compilador são os
+  já conhecidos (`bytes`, `RunError::Unsupported`, `Task::Agent`) e o bundle de
+  i18n passa do limite de aviso do Vite, como nas versões anteriores.
+- **Publicação:** commit e tag ainda pendentes nesta etapa. Nenhuma alteração
+  de comportamento será feita após a validação.

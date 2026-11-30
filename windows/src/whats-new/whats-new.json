@@ -147,6 +147,46 @@
       ]
     },
     {
+      "version": "0.5.11",
+      "items": [
+        {
+          "icon": "sparkles",
+          "title": {
+            "en": "Full-screen desktop and web search",
+            "zh-Hans": "全屏桌面与网页搜索",
+            "hi": "फुल स्क्रीन डेस्कटॉप और वेब खोज",
+            "es": "Escritorio a pantalla completa y búsqueda web",
+            "ar": "سطح مكتب بملء الشاشة وبحث الويب",
+            "fr": "Bureau plein écran et recherche web",
+            "bn": "পূর্ণস্ক্রিন ডেস্কটপ ও ওয়েব অনুসন্ধান",
+            "pt-BR": "Desktop em tela cheia e busca na web",
+            "ru": "Полноэкранный стол и поиск в сети",
+            "id": "Desktop layar penuh dan pencarian web",
+            "de": "Vollbild-Desktop und Websuche",
+            "tr": "Tam ekran masaüstü ve web araması",
+            "ko": "전체 화면 데스크톱과 웹 검색",
+            "ja": "全画面デスクトップとウェブ検索"
+          },
+          "detail": {
+            "en": "Expand the island into a desktop with sessions, chat and shortcuts. Web search stays opt-in.",
+            "zh-Hans": "把岛屿展开为带会话、聊天和快捷方式的桌面。网页搜索仍需手动开启。",
+            "hi": "आइलैंड को सत्र, चैट और शॉर्टकट वाले डेस्कटॉप में खोलें। वेब खोज वैकल्पिक रहती है।",
+            "es": "Expande la isla en un escritorio con sesiones, chat y atajos. La búsqueda web sigue siendo opcional.",
+            "ar": "وسّع الجزيرة إلى سطح مكتب بالجلسات والمحادثة والاختصارات. يبقى بحث الويب اختياريًا.",
+            "fr": "Dépliez l'île en un bureau avec sessions, chat et raccourcis. La recherche web reste facultative.",
+            "bn": "আইল্যান্ডকে সেশন, চ্যাট ও শর্টকটসহ ডেস্কটপে প্রসারিত করুন। ওয়েব অনুসন্ধান ঐচ্ছিক থাকে।",
+            "pt-BR": "Expanda a ilha em um desktop com sessões, chat e atalhos. A busca na web continua opcional.",
+            "ru": "Разверните остров в рабочий стол с сессиями, чатом и ярлыками. Поиск в сети остаётся по выбору.",
+            "id": "Buka island menjadi desktop dengan sesi, obrolan, dan pintasan. Pencarian web tetap opsional.",
+            "de": "Erweitere die Insel zu einem Desktop mit Sitzungen, Chat und Shortcuts. Die Websuche bleibt optional.",
+            "tr": "Adayı oturumlar, sohbet ve kısayollarla masaüstüne açın. Web araması isteğe bağlı kalır.",
+            "ko": "아일랜드를 세션, 채팅, 바로가기가 있는 데스크톱으로 펼치세요. 웹 검색은 선택 사항입니다.",
+            "ja": "アイランドをセッション、チャット、ショートカット付きのデスクトップに。ウェブ検索は任意のままです。"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.5.10",
       "items": [
         {

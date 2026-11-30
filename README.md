@@ -6,7 +6,7 @@
 
 **Seus agentes de IA, suas integrações e o seu dia — no topo da tela.**
 
-![KAI 0.5.10](https://img.shields.io/badge/KAI-0.5.10-0A84FF?style=for-the-badge)
+![KAI 0.5.11](https://img.shields.io/badge/KAI-0.5.11-0A84FF?style=for-the-badge)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white&style=for-the-badge)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-FFC131?logo=tauri&logoColor=black&style=for-the-badge)
 ![Rust](https://img.shields.io/badge/Rust-backend-000?logo=rust&style=for-the-badge)
@@ -20,7 +20,7 @@ responder, aprovar, conversar e soltar arquivos sem sair do que está fazendo �
 ainda cuida de música, foco, memória local, preços de jogos e atualizações.
 
 O personagem, o ícone e os 29 sons do Windows são originais deste fork. **Versão
-atual do Windows/Linux: 0.5.10.** O código é MIT; os nomes e personagens originais
+atual do Windows/Linux: 0.5.11.** O código é MIT; os nomes e personagens originais
 de Coucou/Mochi permanecem reservados (veja [Licença e créditos](#licença-e-créditos)).
 
 ---
@@ -249,6 +249,7 @@ sinalizar `Trojan:Win32/Wacatac.H!ml`, atualize as definições com
 
 | Versão | Data | Destaque |
 |---|---|---|
+| [0.5.11](https://github.com/BORISVY/kaiSupreme/releases/tag/windows-v0.5.11) | 30 de novembro de 2026 | Nova área de trabalho em tela cheia e busca web opcional |
 | [0.5.10](https://github.com/BORISVY/kaiSupreme/releases/tag/windows-v0.5.10) | 26 de novembro de 2026 | 10 temas visuais e botão que mostra o tema ativo |
 | 0.5.9 | 3 de novembro de 2026 | base do fork KAI com updater próprio |
 
@@ -296,13 +297,13 @@ pelo instalador. Veja [Melhorias deste fork](#melhorias-deste-fork) e
    pendente continua aparecendo na ilha normal.
 8. **Validação** — `npx tsc --noEmit` limpo, **690/690** testes JS, **717**
    testes Rust no workspace (0 falhas, 6 ignorados), mais **35** de integração;
-   `npm run pack` e instalação `/S` com exit 0. O smoke pela UI Automation
-   confirmou os 10 cartões, o clique em Ocean e a captura real em
-   `windows/screenshots/themes.png`. A release 0.5.10 passou pelo validador de
-   *What's new* (14 idiomas) e gerou NSIS + MSI com `ProductVersion` 0.5.10. O
-   smoke do updater de 0.5.9 → 0.5.10 terminou sem erros e com os dados do
-   usuário restaurados. Detalhes, hashes e decisões em
-   [`FORK-PLAN.md`](FORK-PLAN.md).
+   `python scripts/test-whats-new.py` aprovou a entrada 0.5.11 nos 14 idiomas e
+   `npm run pack` gerou NSIS + MSI com `ProductVersion` 0.5.11. O smoke pela UI
+   Automation confirmou a janela em 1440×860, o retorno à bolha 520×170,
+   `settings.json` inalterado e zero erros no log; a captura está em
+   `windows/screenshots/fullscreen.png`. O release 0.5.10 também passou pelo
+   teste de updater 0.5.9 → 0.5.10 com os dados do usuário restaurados.
+   Detalhes, hashes e decisões em [`FORK-PLAN.md`](FORK-PLAN.md).
 
 ---
 
