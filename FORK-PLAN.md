@@ -1258,5 +1258,17 @@ nenhum processo `coucou` aberto.
   instalador reporta `ProductVersion = 0.5.11`. Os avisos do compilador são os
   já conhecidos (`bytes`, `RunError::Unsupported`, `Task::Agent`) e o bundle de
   i18n passa do limite de aviso do Vite, como nas versões anteriores.
-- **Publicação:** commit e tag ainda pendentes nesta etapa. Nenhuma alteração
-  de comportamento será feita após a validação.
+- **Publicação:** commit `8d760e7` em `main`, tag anotada `windows-v0.5.11` e
+  push feitos; o workflow `Windows` (run `46398077001`, 11m33s) terminou com
+  sucesso: checou tag/versões, gerou NSIS + MSI, publicou a release
+  https://github.com/BORISVY/kaiSupreme/releases/tag/windows-v0.5.11 (not draft,
+  not prerelease) e atualizou `windows-latest` com os mesmos binários. As notas
+  usaram o primeiro item do *What's new* em pt-BR: **Desktop em tela cheia e
+  busca na web**. Os assets publicados são
+  `KAI-Windows-0.5.11-setup.exe` (10 102 727 bytes, SHA-256
+  `58367778CA5149A8F06BA22B4543BCE72941E5CC8BA95FEFF9672447F3E6413D`) e
+  `KAI-Windows-0.5.11.msi` (13 983 744 bytes, SHA-256
+  `EF37C8C4A6D565099373414F4994CB6A90ECA4008F56E876C737815A1CDC6DD4`). Eles
+  diferem dos hashes locais acima porque cada build unsigned do WiX/NSIS
+  carrega carimbos de tempo diferentes; o updater valida exatamente o digest que
+  o GitHub publica. Nenhuma release `v*` do Mac foi criada.
